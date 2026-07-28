@@ -56,6 +56,7 @@ export async function getComboById(id: string): Promise<Combo | null> {
           combo_id,
           product_id,
           quantity,
+          allow_flavor_selection,
           product:products(id, name, slug, price, active)
         )
       `,
@@ -78,7 +79,7 @@ export async function getActiveProducts(): Promise<Product[]> {
 
   const { data, error } = await supabase
     .from("products")
-    .select("id, name, slug, price, stock, active")
+    .select("id, name, slug, price, stock, active, flavors:product_flavors(id, product_id, name, stock, active, created_at)")
     .eq("active", true)
     .order("name");
 
@@ -86,5 +87,10 @@ export async function getActiveProducts(): Promise<Product[]> {
     throw error;
   }
 
-  return (data as unknown as Product[]) ?? [];
+  const products = (data as unknown as Product[]) ?? [];
+
+  return products.map((product) => ({
+    ...product,
+    flavors: (product.flavors ?? []).filter((flavor) => flavor.active),
+  }));
 }

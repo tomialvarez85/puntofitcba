@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "
 import { useRouter } from "next/navigation";
 import { createCombo, updateCombo } from "@/lib/actions/combos";
 import { formatPrice } from "@/lib/utils/format";
+import { slugify } from "@/lib/utils/slug";
 import type { ComboWithItems, Product } from "@/types/database";
 
 type ComboFormProps = {
@@ -15,6 +16,7 @@ type ComboFormProps = {
 type ComboItemDraft = {
   productId: string;
   quantity: number;
+  allowFlavorSelection: boolean;
 };
 
 const initialErrors = {
@@ -38,7 +40,11 @@ export default function ComboForm({ initialProducts, mode = "create", combo }: C
 
     return combo.items
       .filter((item) => item.product_id)
-      .map((item) => ({ productId: item.product_id, quantity: item.quantity }));
+      .map((item) => ({
+        productId: item.product_id,
+        quantity: item.quantity,
+        allowFlavorSelection: item.allow_flavor_selection ?? false,
+      }));
   });
   const [products] = useState<Product[]>(initialProducts);
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -55,7 +61,7 @@ export default function ComboForm({ initialProducts, mode = "create", combo }: C
   }, [name, slugTouched]);
 
   const addItem = () => {
-    setItems((current) => [...current, { productId: products[0]?.id ?? "", quantity: 1 }]);
+    setItems((current) => [...current, { productId: products[0]?.id ?? "", quantity: 1, allowFlavorSelection: false }]);
   };
 
   const updateItem = (index: number, patch: Partial<ComboItemDraft>) => {
@@ -112,6 +118,7 @@ export default function ComboForm({ initialProducts, mode = "create", combo }: C
       items.forEach((item) => {
         formData.append("item_product_ids", item.productId);
         formData.append("item_quantities", String(item.quantity));
+        formData.append("item_allow_flavor_selection", item.allowFlavorSelection ? "true" : "false");
       });
 
       if (imageFile) {
@@ -243,40 +250,58 @@ export default function ComboForm({ initialProducts, mode = "create", combo }: C
             <div className="space-y-3">
               {items.map((item, index) => {
                 const selectedProduct = products.find((product) => product.id === item.productId);
+                const productHasFlavors = (selectedProduct?.flavors?.length ?? 0) > 0;
+
                 return (
-                  <div key={`${item.productId}-${index}`} className="flex flex-col gap-3 rounded-xl border border-zinc-800 bg-zinc-900/80 p-3 md:flex-row md:items-center">
-                    <select
-                      value={item.productId}
-                      onChange={(event) => updateItem(index, { productId: event.target.value })}
-                      className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none md:max-w-xs"
-                    >
-                      <option value="">Seleccionar producto</option>
-                      {products.map((product) => (
-                        <option key={product.id} value={product.id}>
-                          {product.name}
-                        </option>
-                      ))}
-                    </select>
+                  <div key={`${item.productId}-${index}`} className="flex flex-col gap-3 rounded-xl border border-zinc-800 bg-zinc-900/80 p-3">
+                    <div className="flex flex-col gap-3 md:flex-row md:items-center">
+                      <select
+                        value={item.productId}
+                        onChange={(event) =>
+                          updateItem(index, { productId: event.target.value, allowFlavorSelection: false })
+                        }
+                        className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none md:max-w-xs"
+                      >
+                        <option value="">Seleccionar producto</option>
+                        {products.map((product) => (
+                          <option key={product.id} value={product.id}>
+                            {product.name}
+                          </option>
+                        ))}
+                      </select>
 
-                    <input
-                      type="number"
-                      min="1"
-                      value={item.quantity}
-                      onChange={(event) => updateItem(index, { quantity: Number(event.target.value) })}
-                      className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none md:max-w-[120px]"
-                    />
+                      <input
+                        type="number"
+                        min="1"
+                        value={item.quantity}
+                        onChange={(event) => updateItem(index, { quantity: Number(event.target.value) })}
+                        className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none md:max-w-[120px]"
+                      />
 
-                    <div className="text-sm text-zinc-400">
-                      {selectedProduct ? `${selectedProduct.name}` : "Producto sin seleccionar"}
+                      <div className="text-sm text-zinc-400">
+                        {selectedProduct ? `${selectedProduct.name}` : "Producto sin seleccionar"}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => removeItem(index)}
+                        className="rounded-lg border border-red-800/40 px-3 py-2 text-sm text-red-300 transition hover:bg-red-950/40"
+                      >
+                        Quitar
+                      </button>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => removeItem(index)}
-                      className="rounded-lg border border-red-800/40 px-3 py-2 text-sm text-red-300 transition hover:bg-red-950/40"
-                    >
-                      Quitar
-                    </button>
+                    {productHasFlavors ? (
+                      <label className="flex items-center gap-2 text-sm text-zinc-300">
+                        <input
+                          type="checkbox"
+                          checked={item.allowFlavorSelection}
+                          onChange={(event) => updateItem(index, { allowFlavorSelection: event.target.checked })}
+                          className="h-4 w-4 rounded border-zinc-700 bg-zinc-900"
+                        />
+                        Permitir elegir sabor para este producto en el combo
+                      </label>
+                    ) : null}
                   </div>
                 );
               })}
@@ -320,13 +345,4 @@ export default function ComboForm({ initialProducts, mode = "create", combo }: C
       </form>
     </div>
   );
-}
-
-function slugify(value: string) {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-");
 }

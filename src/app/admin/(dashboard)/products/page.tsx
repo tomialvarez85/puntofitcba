@@ -1,9 +1,23 @@
+import { Suspense } from "react";
 import Link from "next/link";
-import { getProducts } from "@/lib/data/products";
+import { getCategories, getProducts } from "@/lib/data/products";
+import ProductsFilterBar from "@/components/admin/ProductsFilterBar";
 import ProductsTable from "@/components/admin/ProductsTable";
 
-export default async function AdminProductsPage() {
-  const products = await getProducts();
+type AdminProductsPageProps = {
+  searchParams: Promise<{ categoria?: string; buscar?: string }>;
+};
+
+export default async function AdminProductsPage({ searchParams }: AdminProductsPageProps) {
+  const params = await searchParams;
+  const categorySlug = params.categoria || undefined;
+  const searchTerm = params.buscar || undefined;
+  const hasActiveFilters = Boolean(categorySlug || searchTerm);
+
+  const [products, categories] = await Promise.all([
+    getProducts({ categorySlug, searchTerm }),
+    getCategories(),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -23,9 +37,15 @@ export default async function AdminProductsPage() {
         </Link>
       </div>
 
+      <Suspense fallback={null}>
+        <ProductsFilterBar categories={categories} />
+      </Suspense>
+
       {products.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-zinc-700 bg-zinc-900/50 p-10 text-center text-zinc-400">
-          Aún no hay productos cargados. Creá el primero para comenzar.
+          {hasActiveFilters
+            ? "No se encontraron productos con estos filtros."
+            : "Aún no hay productos cargados. Creá el primero para comenzar."}
         </div>
       ) : (
         <ProductsTable products={products} />

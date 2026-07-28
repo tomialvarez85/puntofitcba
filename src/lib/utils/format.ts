@@ -4,3 +4,13 @@ export function formatPrice(amount: number): string {
     maximumFractionDigits: 0,
   })}`;
 }
+
+export function formatComboFlavors(
+  selections?: { productName: string; flavorName: string }[] | null,
+): string {
+  if (!selections || selections.length === 0) {
+    return "";
+  }
+
+  return selections.map((selection) => `${selection.productName} (${selection.flavorName})`).join(", ");
+}

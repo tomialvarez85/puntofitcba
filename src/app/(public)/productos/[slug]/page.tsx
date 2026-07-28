@@ -6,6 +6,7 @@ import AddToCartControls from "@/components/public/AddToCartControls";
 import ImageGallery from "@/components/public/ImageGallery";
 import { getProductBySlug, getRelatedProducts } from "@/lib/data/public";
 import { formatPrice } from "@/lib/utils/format";
+import { decodeRouteParam } from "@/lib/utils/slug";
 import type { Product } from "@/types/database";
 
 type ProductDetailPageProps = {
@@ -14,7 +15,7 @@ type ProductDetailPageProps = {
 
 export async function generateMetadata({ params }: ProductDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = await getProductBySlug(slug);
+  const product = await getProductBySlug(decodeRouteParam(slug));
 
   if (!product) {
     return { title: "Producto no encontrado | Punto Fit CBA" };
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: ProductDetailPageProps): Prom
 
 export default async function ProductDetailPage({ params }: ProductDetailPageProps) {
   const { slug } = await params;
-  const product = await getProductBySlug(slug);
+  const product = await getProductBySlug(decodeRouteParam(slug));
 
   if (!product) {
     notFound();
@@ -67,9 +68,11 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
             )}
           </div>
 
-          <p className="mt-2 text-sm text-zinc-400">
-            {product.stock > 0 ? `${product.stock} unidades disponibles` : "Sin stock"}
-          </p>
+          {product.flavors && product.flavors.length > 0 ? null : (
+            <p className="mt-2 text-sm text-zinc-400">
+              {product.stock > 0 ? `${product.stock} unidades disponibles` : "Sin stock"}
+            </p>
+          )}
 
           {product.description ? (
             <p className="mt-6 whitespace-pre-line text-sm leading-relaxed text-zinc-300">{product.description}</p>
@@ -84,6 +87,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
               unitPrice={product.discountedPrice}
               imageUrl={primaryImage?.url ?? null}
               stock={product.stock}
+              flavors={product.flavors ?? []}
             />
           </div>
         </div>

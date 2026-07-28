@@ -28,6 +28,7 @@ export interface Product {
   category?: Category | null;
   brand?: Brand | null;
   images?: ProductImage[];
+  flavors?: ProductFlavor[];
 }
 
 export interface ProductImage {
@@ -38,11 +39,21 @@ export interface ProductImage {
   sort_order: number;
 }
 
+export interface ProductFlavor {
+  id: string;
+  product_id: string;
+  name: string;
+  stock: number;
+  active: boolean;
+  created_at: string;
+}
+
 export interface ComboItemWithProduct {
   id: string;
   combo_id: string;
   product_id: string;
   quantity: number;
+  allow_flavor_selection: boolean;
   product?: Product | null;
 }
 
@@ -60,6 +71,7 @@ export interface Combo {
 
 export interface ComboWithItems extends Combo {
   items?: ComboItemWithProduct[];
+  requiresFlavorSelection?: boolean;
 }
 
 export interface ComboItem {
@@ -67,6 +79,7 @@ export interface ComboItem {
   combo_id: string;
   product_id: string;
   quantity: number;
+  allow_flavor_selection: boolean;
 }
 
 export interface Promotion {

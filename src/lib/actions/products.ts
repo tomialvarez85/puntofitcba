@@ -9,6 +9,18 @@ function getFormValue(formData: FormData, key: string) {
   return formData.get(key)?.toString() ?? "";
 }
 
+function parseFlavors(formData: FormData) {
+  const names = formData.getAll("flavor_names") as string[];
+  const stocks = formData.getAll("flavor_stocks") as string[];
+
+  return names
+    .map((name, index) => ({
+      name: name.trim(),
+      stock: Number(stocks[index] || 0),
+    }))
+    .filter((flavor) => flavor.name.length > 0);
+}
+
 export async function createProduct(formData: FormData) {
   const supabase = await createClient();
 
@@ -20,6 +32,7 @@ export async function createProduct(formData: FormData) {
   const categoryId = getFormValue(formData, "category_id") || null;
   const brandId = getFormValue(formData, "brand_id") || null;
   const active = getFormValue(formData, "active") === "on";
+  const flavors = parseFlavors(formData);
 
   if (!name || !slug) {
     throw new Error("Nombre y slug son obligatorios.");
@@ -31,6 +44,10 @@ export async function createProduct(formData: FormData) {
 
   if (!Number.isFinite(stock) || stock < 0) {
     throw new Error("El stock debe ser mayor o igual a cero.");
+  }
+
+  if (flavors.some((flavor) => !Number.isFinite(flavor.stock) || flavor.stock < 0)) {
+    throw new Error("El stock de cada sabor debe ser mayor o igual a cero.");
   }
 
   const { data: productData, error: productError } = await supabase
@@ -53,6 +70,25 @@ export async function createProduct(formData: FormData) {
   }
 
   const productId = productData.id;
+
+  if (flavors.length > 0) {
+    const { error: flavorsError } = await supabase.from("product_flavors").insert(
+      flavors.map((flavor) => ({
+        product_id: productId,
+        name: flavor.name,
+        stock: flavor.stock,
+      })),
+    );
+
+    if (flavorsError) {
+      throw new Error(
+        flavorsError.code === "23505"
+          ? "No se puede repetir el mismo sabor en un producto."
+          : flavorsError.message || "No se pudieron guardar los sabores.",
+      );
+    }
+  }
+
   const uploadedImages: { url: string; is_primary: boolean; sort_order: number }[] = [];
   const imageFiles = formData.getAll("images") as File[];
 
@@ -166,6 +202,7 @@ export async function updateProduct(formData: FormData) {
   const deleteImageIds = formData.getAll("delete_image_ids") as string[];
   const imageFiles = formData.getAll("images") as File[];
   const primaryImageIndex = Number(getFormValue(formData, "primary_image_index"));
+  const flavors = parseFlavors(formData);
 
   if (!productId) {
     throw new Error("No se encontró el producto a actualizar.");
@@ -181,6 +218,10 @@ export async function updateProduct(formData: FormData) {
 
   if (!Number.isFinite(stock) || stock < 0) {
     throw new Error("El stock debe ser mayor o igual a cero.");
+  }
+
+  if (flavors.some((flavor) => !Number.isFinite(flavor.stock) || flavor.stock < 0)) {
+    throw new Error("El stock de cada sabor debe ser mayor o igual a cero.");
   }
 
   const { error: productError } = await supabase
@@ -199,6 +240,29 @@ export async function updateProduct(formData: FormData) {
 
   if (productError) {
     throw new Error(productError.message || "No se pudo actualizar el producto.");
+  }
+
+  const { error: deleteFlavorsError } = await supabase.from("product_flavors").delete().eq("product_id", productId);
+  if (deleteFlavorsError) {
+    throw new Error(deleteFlavorsError.message || "No se pudieron actualizar los sabores del producto.");
+  }
+
+  if (flavors.length > 0) {
+    const { error: flavorsError } = await supabase.from("product_flavors").insert(
+      flavors.map((flavor) => ({
+        product_id: productId,
+        name: flavor.name,
+        stock: flavor.stock,
+      })),
+    );
+
+    if (flavorsError) {
+      throw new Error(
+        flavorsError.code === "23505"
+          ? "No se puede repetir el mismo sabor en un producto."
+          : flavorsError.message || "No se pudieron guardar los sabores.",
+      );
+    }
   }
 
   if (deleteImageIds.length > 0) {

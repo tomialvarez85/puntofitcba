@@ -19,6 +19,7 @@ export async function createCombo(formData: FormData) {
   const active = getFormValue(formData, "active") === "on";
   const productIds = formData.getAll("item_product_ids") as string[];
   const quantities = formData.getAll("item_quantities") as string[];
+  const allowFlavorSelectionFlags = formData.getAll("item_allow_flavor_selection") as string[];
   const imageFile = formData.get("image");
 
   if (!name || !slug) {
@@ -36,6 +37,7 @@ export async function createCombo(formData: FormData) {
   const items = productIds.map((productId, index) => ({
     product_id: productId,
     quantity: Number(quantities[index] || 1),
+    allow_flavor_selection: allowFlavorSelectionFlags[index] === "true",
   }));
 
   const { data: comboData, error: comboError } = await supabase
@@ -62,6 +64,7 @@ export async function createCombo(formData: FormData) {
         combo_id: comboId,
         product_id: item.product_id,
         quantity: item.quantity,
+        allow_flavor_selection: item.allow_flavor_selection,
       })),
     );
 
@@ -102,6 +105,7 @@ export async function updateCombo(formData: FormData) {
   const active = getFormValue(formData, "active") === "on";
   const productIds = formData.getAll("item_product_ids") as string[];
   const quantities = formData.getAll("item_quantities") as string[];
+  const allowFlavorSelectionFlags = formData.getAll("item_allow_flavor_selection") as string[];
   const imageFile = formData.get("image");
 
   if (!comboId) {
@@ -145,6 +149,7 @@ export async function updateCombo(formData: FormData) {
   const items = productIds.map((productId, index) => ({
     product_id: productId,
     quantity: Number(quantities[index] || 1),
+    allow_flavor_selection: allowFlavorSelectionFlags[index] === "true",
   }));
 
   if (items.length > 0) {
@@ -153,6 +158,7 @@ export async function updateCombo(formData: FormData) {
         combo_id: comboId,
         product_id: item.product_id,
         quantity: item.quantity,
+        allow_flavor_selection: item.allow_flavor_selection,
       })),
     );
 

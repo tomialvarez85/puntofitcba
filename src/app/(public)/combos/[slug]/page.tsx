@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import AddToCartControls from "@/components/public/AddToCartControls";
+import ComboAddToCartPanel, { type ComboItemInfo } from "@/components/public/ComboAddToCartPanel";
 import ImageGallery from "@/components/public/ImageGallery";
 import { getComboBySlug } from "@/lib/data/public";
 import { formatPrice } from "@/lib/utils/format";
+import { decodeRouteParam } from "@/lib/utils/slug";
 
 type ComboDetailPageProps = {
   params: Promise<{ slug: string }>;
@@ -11,7 +12,7 @@ type ComboDetailPageProps = {
 
 export async function generateMetadata({ params }: ComboDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const combo = await getComboBySlug(slug);
+  const combo = await getComboBySlug(decodeRouteParam(slug));
 
   if (!combo) {
     return { title: "Combo no encontrado | Punto Fit CBA" };
@@ -25,13 +26,19 @@ export async function generateMetadata({ params }: ComboDetailPageProps): Promis
 
 export default async function ComboDetailPage({ params }: ComboDetailPageProps) {
   const { slug } = await params;
-  const combo = await getComboBySlug(slug);
+  const combo = await getComboBySlug(decodeRouteParam(slug));
 
   if (!combo) {
     notFound();
   }
 
-  const items = combo.items ?? [];
+  const items: ComboItemInfo[] = (combo.items ?? []).map((item) => ({
+    id: item.id,
+    productId: item.product_id,
+    productName: item.product?.name ?? "Producto",
+    quantity: item.quantity,
+    flavors: item.allow_flavor_selection ? (item.product?.flavors ?? []) : [],
+  }));
   const images = combo.image_url ? [{ id: combo.id, url: combo.image_url }] : [];
 
   return (
@@ -61,27 +68,14 @@ export default async function ComboDetailPage({ params }: ComboDetailPageProps) 
             <p className="mt-6 whitespace-pre-line text-sm leading-relaxed text-zinc-300">{combo.description}</p>
           ) : null}
 
-          {items.length > 0 ? (
-            <div className="mt-6 rounded-2xl border border-zinc-800 bg-zinc-900 p-4">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">Incluye</h2>
-              <ul className="mt-3 space-y-2 text-sm text-zinc-300">
-                {items.map((item) => (
-                  <li key={item.id}>
-                    {item.quantity}x {item.product?.name ?? "Producto"}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-
-          <div className="mt-8">
-            <AddToCartControls
-              id={combo.id}
-              type="combo"
-              name={combo.name}
-              slug={combo.slug}
+          <div className="mt-6">
+            <ComboAddToCartPanel
+              comboId={combo.id}
+              comboName={combo.name}
+              comboSlug={combo.slug}
               unitPrice={combo.discountedPrice}
               imageUrl={combo.image_url}
+              items={items}
             />
           </div>
         </div>

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "
 import { useRouter } from "next/navigation";
 import { createProduct } from "@/lib/actions/products";
 import { formatPrice } from "@/lib/utils/format";
+import { slugify } from "@/lib/utils/slug";
 import type { Category } from "@/types/database";
 
 const initialErrors = {
@@ -283,13 +284,4 @@ export default function NewProductForm({ initialCategories }: NewProductFormProp
       </form>
     </div>
   );
-}
-
-function slugify(value: string) {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-");
 }

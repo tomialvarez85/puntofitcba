@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createCategory, updateCategory } from "@/lib/actions/categories";
+import { slugify } from "@/lib/utils/slug";
 import type { Category } from "@/types/database";
 
 const initialErrors = {
@@ -140,13 +141,4 @@ export default function CategoryForm({ category, mode = "create" }: CategoryForm
       </form>
     </div>
   );
-}
-
-function slugify(value: string) {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-");
 }

@@ -4,10 +4,40 @@ import type { Product } from "@/types/database";
 export { getCategories } from "@/lib/data/categories";
 export { getBrands } from "@/lib/data/brands";
 
-export async function getProducts(): Promise<Product[]> {
-  const supabase = await createClient();
+function sanitizeSearchTerm(term: string) {
+  return term.replace(/[%,()]/g, " ").trim();
+}
 
-  const { data, error } = await supabase
+export type ProductsFilters = {
+  categorySlug?: string;
+  searchTerm?: string;
+};
+
+export async function getProducts(filters: ProductsFilters = {}): Promise<Product[]> {
+  const supabase = await createClient();
+  const { categorySlug, searchTerm } = filters;
+
+  let categoryId: string | null = null;
+
+  if (categorySlug) {
+    const { data: category, error: categoryError } = await supabase
+      .from("categories")
+      .select("id")
+      .eq("slug", categorySlug)
+      .maybeSingle();
+
+    if (categoryError) {
+      throw categoryError;
+    }
+
+    if (!category) {
+      return [];
+    }
+
+    categoryId = category.id;
+  }
+
+  let query = supabase
     .from("products")
     .select(
       `
@@ -24,10 +54,23 @@ export async function getProducts(): Promise<Product[]> {
         updated_at,
         category:categories(id, name, slug, created_at),
         brand:brands(id, name, slug, logo_url, created_at),
-        images:product_images(id, product_id, url, is_primary, sort_order)
+        images:product_images(id, product_id, url, is_primary, sort_order),
+        flavors:product_flavors(id, product_id, name, stock, active, created_at)
       `,
     )
     .order("created_at", { ascending: false });
+
+  if (categoryId) {
+    query = query.eq("category_id", categoryId);
+  }
+
+  const cleanSearchTerm = searchTerm ? sanitizeSearchTerm(searchTerm) : "";
+
+  if (cleanSearchTerm) {
+    query = query.or(`name.ilike.%${cleanSearchTerm}%,description.ilike.%${cleanSearchTerm}%`);
+  }
+
+  const { data, error } = await query;
 
   if (error) {
     throw error;
@@ -56,7 +99,8 @@ export async function getProductById(id: string): Promise<Product | null> {
         updated_at,
         category:categories(id, name, slug, created_at),
         brand:brands(id, name, slug, logo_url, created_at),
-        images:product_images(id, product_id, url, is_primary, sort_order)
+        images:product_images(id, product_id, url, is_primary, sort_order),
+        flavors:product_flavors(id, product_id, name, stock, active, created_at)
       `,
     )
     .eq("id", id)

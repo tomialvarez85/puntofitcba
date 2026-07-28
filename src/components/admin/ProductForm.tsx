@@ -4,6 +4,7 @@ import { useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createProduct, updateProduct } from "@/lib/actions/products";
 import { formatPrice } from "@/lib/utils/format";
+import { slugify } from "@/lib/utils/slug";
 import type { Brand, Category, Product, ProductImage } from "@/types/database";
 
 const initialErrors = {
@@ -18,6 +19,11 @@ type ProductFormProps = {
   initialBrands: Brand[];
   product?: Product | null;
   mode?: "create" | "edit";
+};
+
+type FlavorDraft = {
+  name: string;
+  stock: number;
 };
 
 export default function ProductForm({ initialCategories, initialBrands, product, mode = "create" }: ProductFormProps) {
@@ -41,6 +47,9 @@ export default function ProductForm({ initialCategories, initialBrands, product,
   const [primaryImageId, setPrimaryImageId] = useState<string | null>(
     product?.images?.find((image) => image.is_primary)?.id ?? null,
   );
+  const [flavors, setFlavors] = useState<FlavorDraft[]>(
+    () => product?.flavors?.map((flavor) => ({ name: flavor.name, stock: flavor.stock })) ?? [],
+  );
   const [errors, setErrors] = useState(initialErrors);
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -62,6 +71,18 @@ export default function ProductForm({ initialCategories, initialBrands, product,
     if (validFiles.length > 0 && !primaryImageId) {
       setPrimaryImageId(`new:0`);
     }
+  };
+
+  const addFlavor = () => {
+    setFlavors((current) => [...current, { name: "", stock: 0 }]);
+  };
+
+  const updateFlavor = (index: number, patch: Partial<FlavorDraft>) => {
+    setFlavors((current) => current.map((flavor, flavorIndex) => (flavorIndex === index ? { ...flavor, ...patch } : flavor)));
+  };
+
+  const removeFlavor = (index: number) => {
+    setFlavors((current) => current.filter((_, flavorIndex) => flavorIndex !== index));
   };
 
   const handleDeleteExistingImage = (imageId: string) => {
@@ -113,6 +134,11 @@ export default function ProductForm({ initialCategories, initialBrands, product,
       formData.set("category_id", categoryId);
       formData.set("brand_id", brandId);
       formData.set("active", active ? "on" : "off");
+
+      flavors.forEach((flavor) => {
+        formData.append("flavor_names", flavor.name);
+        formData.append("flavor_stocks", String(flavor.stock));
+      });
 
       if (isEditMode) {
         imagesToDelete.forEach((imageId) => formData.append("delete_image_ids", imageId));
@@ -167,7 +193,7 @@ export default function ProductForm({ initialCategories, initialBrands, product,
             <input
               id="name"
               value={name}
-              onChange={(event) => setName(event.target.value)}
+              onChange={(event) => handleNameChange(event.target.value)}
               className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none"
               required
             />
@@ -244,7 +270,71 @@ export default function ProductForm({ initialCategories, initialBrands, product,
               required
             />
             {errors.stock ? <p className="mt-1 text-sm text-red-400">{errors.stock}</p> : null}
+            {flavors.length > 0 ? (
+              <p className="mt-1 text-xs text-zinc-500">
+                Este producto tiene sabores cargados: el stock relevante es la suma del stock de cada sabor.
+              </p>
+            ) : null}
           </div>
+        </div>
+
+        <div className="rounded-2xl border border-zinc-800 bg-zinc-950/60 p-4">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h2 className="text-lg font-semibold text-white">Sabores (opcional)</h2>
+              <p className="text-sm text-zinc-400">
+                Si cargás sabores, cada uno maneja su propio stock y reemplaza al stock general del producto.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={addFlavor}
+              className="rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-200 transition hover:bg-zinc-800"
+            >
+              + Agregar sabor
+            </button>
+          </div>
+
+          {flavors.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-zinc-700 p-6 text-center text-sm text-zinc-400">
+              Sin sabores agregados. El producto usará su stock general.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {flavors.map((flavor, index) => (
+                <div
+                  key={index}
+                  className="flex flex-col gap-3 rounded-xl border border-zinc-800 bg-zinc-900/80 p-3 md:flex-row md:items-center"
+                >
+                  <input
+                    type="text"
+                    placeholder="Nombre del sabor (ej. Chocolate)"
+                    value={flavor.name}
+                    onChange={(event) => updateFlavor(index, { name: event.target.value })}
+                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none md:max-w-xs"
+                  />
+
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    placeholder="Stock"
+                    value={flavor.stock}
+                    onChange={(event) => updateFlavor(index, { stock: Number(event.target.value) })}
+                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none md:max-w-[120px]"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => removeFlavor(index)}
+                    className="rounded-lg border border-red-800/40 px-3 py-2 text-sm text-red-300 transition hover:bg-red-950/40"
+                  >
+                    Quitar
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">
@@ -381,13 +471,4 @@ export default function ProductForm({ initialCategories, initialBrands, product,
       </form>
     </div>
   );
-}
-
-function slugify(value: string) {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-");
 }

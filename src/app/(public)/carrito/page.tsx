@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { formatPrice } from "@/lib/utils/format";
+import { formatComboFlavors, formatPrice } from "@/lib/utils/format";
 
 export default function CartPage() {
   const router = useRouter();
@@ -56,7 +56,13 @@ export default function CartPage() {
 
     const lines = items.map((item) => {
       const subtotal = item.unitPrice * item.quantity;
-      return `${item.quantity}x ${item.name} - ${formatPrice(item.unitPrice)} c/u = ${formatPrice(subtotal)}`;
+      const comboFlavorsLabel = formatComboFlavors(item.comboFlavors);
+      const itemLabel = item.flavorName
+        ? `${item.name} (${item.flavorName})`
+        : comboFlavorsLabel
+          ? `${item.name}: ${comboFlavorsLabel}`
+          : item.name;
+      return `${item.quantity}x ${itemLabel} - ${formatPrice(item.unitPrice)} c/u = ${formatPrice(subtotal)}`;
     });
 
     const messageParts = [
@@ -93,62 +99,77 @@ export default function CartPage() {
 
       <div className="mt-8 grid gap-8 lg:grid-cols-3 lg:gap-10">
         <div className="space-y-4 lg:col-span-2">
-          {items.map((item) => (
-            <div key={`${item.type}-${item.id}`} className="flex gap-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-4">
-              <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg bg-zinc-800">
-                {item.imageUrl ? (
-                  <Image src={item.imageUrl} alt={item.name} fill className="object-cover" />
-                ) : (
-                  <div className="flex h-full items-center justify-center text-[10px] text-zinc-400">Sin imagen</div>
-                )}
-              </div>
+          {items.map((item) => {
+            const comboFlavorsLabel = formatComboFlavors(item.comboFlavors);
 
-              <div className="flex flex-1 flex-col justify-between">
-                <div>
-                  <p className="text-sm font-medium text-white">{item.name}</p>
-                  <p className="mt-1 text-sm font-semibold text-brand-tint">{formatPrice(item.unitPrice)} c/u</p>
+            return (
+              <div
+                key={`${item.type}-${item.id}-${item.flavorId ?? "default"}-${comboFlavorsLabel}`}
+                className="flex gap-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-4"
+              >
+                <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg bg-zinc-800">
+                  {item.imageUrl ? (
+                    <Image src={item.imageUrl} alt={item.name} fill className="object-cover" />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-[10px] text-zinc-400">Sin imagen</div>
+                  )}
                 </div>
 
-                <div className="mt-2 flex items-center justify-between">
-                  <div className="flex items-center rounded-lg border border-zinc-700">
-                    <button
-                      type="button"
-                      onClick={() => updateQuantity(item.type, item.id, item.quantity - 1)}
-                      disabled={item.quantity <= 1}
-                      className="flex h-8 w-8 items-center justify-center text-zinc-300 disabled:opacity-30"
-                      aria-label="Restar cantidad"
-                    >
-                      <Minus size={14} />
-                    </button>
-                    <span className="w-8 text-center text-sm font-semibold text-white">{item.quantity}</span>
-                    <button
-                      type="button"
-                      onClick={() => updateQuantity(item.type, item.id, item.quantity + 1)}
-                      disabled={typeof item.stock === "number" && item.quantity >= item.stock}
-                      className="flex h-8 w-8 items-center justify-center text-zinc-300 disabled:opacity-30"
-                      aria-label="Sumar cantidad"
-                    >
-                      <Plus size={14} />
-                    </button>
+                <div className="flex flex-1 flex-col justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-white">
+                      {item.name}
+                      {item.flavorName ? ` - ${item.flavorName}` : ""}
+                    </p>
+                    {comboFlavorsLabel ? <p className="mt-0.5 text-xs text-zinc-400">{comboFlavorsLabel}</p> : null}
+                    <p className="mt-1 text-sm font-semibold text-brand-tint">{formatPrice(item.unitPrice)} c/u</p>
                   </div>
 
-                  <div className="flex items-center gap-3">
-                    <span className="text-sm font-semibold text-white">
-                      {formatPrice(item.unitPrice * item.quantity)}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => removeItem(item.type, item.id)}
-                      aria-label="Eliminar del carrito"
-                      className="text-zinc-500 transition hover:text-red-500"
-                    >
-                      <Trash2 size={16} />
-                    </button>
+                  <div className="mt-2 flex items-center justify-between">
+                    <div className="flex items-center rounded-lg border border-zinc-700">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateQuantity(item.type, item.id, item.quantity - 1, item.flavorId, item.comboFlavors)
+                        }
+                        disabled={item.quantity <= 1}
+                        className="flex h-8 w-8 items-center justify-center text-zinc-300 disabled:opacity-30"
+                        aria-label="Restar cantidad"
+                      >
+                        <Minus size={14} />
+                      </button>
+                      <span className="w-8 text-center text-sm font-semibold text-white">{item.quantity}</span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateQuantity(item.type, item.id, item.quantity + 1, item.flavorId, item.comboFlavors)
+                        }
+                        disabled={typeof item.stock === "number" && item.quantity >= item.stock}
+                        className="flex h-8 w-8 items-center justify-center text-zinc-300 disabled:opacity-30"
+                        aria-label="Sumar cantidad"
+                      >
+                        <Plus size={14} />
+                      </button>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm font-semibold text-white">
+                        {formatPrice(item.unitPrice * item.quantity)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => removeItem(item.type, item.id, item.flavorId, item.comboFlavors)}
+                        aria-label="Eliminar del carrito"
+                        className="text-zinc-500 transition hover:text-red-500"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         <div className="h-fit rounded-2xl border border-zinc-800 bg-zinc-900 p-5 lg:sticky lg:top-24">

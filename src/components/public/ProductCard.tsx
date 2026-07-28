@@ -18,6 +18,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   const originalPrice = product.originalPrice ?? Number(product.price);
   const discountedPrice = product.discountedPrice ?? originalPrice;
   const hasDiscount = product.hasDiscount ?? false;
+  const hasFlavors = (product.flavors?.length ?? 0) > 0;
 
   return (
     <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900 shadow-sm transition hover:shadow-lg">
@@ -69,6 +70,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           unitPrice={discountedPrice}
           imageUrl={primaryImage?.url ?? null}
           stock={product.stock}
+          hasFlavors={hasFlavors}
         />
       </div>
     </div>

@@ -53,6 +53,12 @@ function sanitizeSearchTerm(term: string) {
   return term.replace(/[%,()]/g, " ").trim();
 }
 
+function comboRequiresFlavorSelection(items: ComboWithItems["items"] = []): boolean {
+  return items.some(
+    (item) => item.allow_flavor_selection && (item.product?.flavors ?? []).some((flavor) => flavor.active),
+  );
+}
+
 type PromotionDiscount = {
   discount_type: "percentage" | "fixed_amount" | "2x1";
   discount_value: number | null;
@@ -183,7 +189,8 @@ export async function getCatalogProducts(filters: CatalogProductFilters = {}): P
         created_at,
         updated_at,
         category:categories(id, name, slug, created_at),
-        images:product_images(id, product_id, url, is_primary, sort_order)
+        images:product_images(id, product_id, url, is_primary, sort_order),
+        flavors:product_flavors(id, product_id, name, stock, active, created_at)
       `,
     )
     .eq("active", true);
@@ -228,6 +235,7 @@ export async function getCatalogProducts(filters: CatalogProductFilters = {}): P
 
     return {
       ...product,
+      flavors: (product.flavors ?? []).filter((flavor) => flavor.active),
       originalPrice,
       discountedPrice,
       hasDiscount: discountedPrice < originalPrice,
@@ -268,7 +276,8 @@ export async function getCatalogCombos(filters: CatalogComboFilters = {}): Promi
           combo_id,
           product_id,
           quantity,
-          product:products(id, name, slug, price, active)
+          allow_flavor_selection,
+          product:products(id, name, slug, price, active, flavors:product_flavors(id, product_id, name, stock, active, created_at))
         )
       `,
     )
@@ -306,6 +315,7 @@ export async function getCatalogCombos(filters: CatalogComboFilters = {}): Promi
 
     return {
       ...combo,
+      requiresFlavorSelection: comboRequiresFlavorSelection(combo.items),
       originalPrice,
       discountedPrice,
       hasDiscount: discountedPrice < originalPrice,
@@ -347,7 +357,8 @@ export async function getActivePromotedItems(filters: PromotedItemsFilters = {})
           created_at,
           updated_at,
           category:categories(id, name, slug, created_at),
-          images:product_images(id, product_id, url, is_primary, sort_order)
+          images:product_images(id, product_id, url, is_primary, sort_order),
+          flavors:product_flavors(id, product_id, name, stock, active, created_at)
         `,
       )
       .eq("active", true)
@@ -368,7 +379,13 @@ export async function getActivePromotedItems(filters: PromotedItemsFilters = {})
 
       items.push({
         type: "product",
-        data: { ...product, originalPrice, discountedPrice, hasDiscount: discountedPrice < originalPrice },
+        data: {
+          ...product,
+          flavors: (product.flavors ?? []).filter((flavor) => flavor.active),
+          originalPrice,
+          discountedPrice,
+          hasDiscount: discountedPrice < originalPrice,
+        },
       });
     }
   }
@@ -392,7 +409,8 @@ export async function getActivePromotedItems(filters: PromotedItemsFilters = {})
             combo_id,
             product_id,
             quantity,
-            product:products(id, name, slug, price, active)
+            allow_flavor_selection,
+            product:products(id, name, slug, price, active, flavors:product_flavors(id, product_id, name, stock, active, created_at))
           )
         `,
       )
@@ -414,7 +432,13 @@ export async function getActivePromotedItems(filters: PromotedItemsFilters = {})
 
       items.push({
         type: "combo",
-        data: { ...combo, originalPrice, discountedPrice, hasDiscount: discountedPrice < originalPrice },
+        data: {
+          ...combo,
+          requiresFlavorSelection: comboRequiresFlavorSelection(combo.items),
+          originalPrice,
+          discountedPrice,
+          hasDiscount: discountedPrice < originalPrice,
+        },
       });
     }
   }
@@ -456,7 +480,8 @@ export async function getProductBySlug(slug: string): Promise<ProductWithDiscoun
         created_at,
         updated_at,
         category:categories(id, name, slug, created_at),
-        images:product_images(id, product_id, url, is_primary, sort_order)
+        images:product_images(id, product_id, url, is_primary, sort_order),
+        flavors:product_flavors(id, product_id, name, stock, active, created_at)
       `,
     )
     .eq("slug", slug)
@@ -473,6 +498,7 @@ export async function getProductBySlug(slug: string): Promise<ProductWithDiscoun
 
   const product = data as unknown as Product;
   const sortedImages = [...(product.images ?? [])].sort((a, b) => a.sort_order - b.sort_order);
+  const activeFlavors = (product.flavors ?? []).filter((flavor) => flavor.active);
 
   const { productMap } = await getActivePromotionDiscountMaps();
   const originalPrice = Number(product.price);
@@ -484,6 +510,7 @@ export async function getProductBySlug(slug: string): Promise<ProductWithDiscoun
   return {
     ...product,
     images: sortedImages,
+    flavors: activeFlavors,
     originalPrice,
     discountedPrice,
     hasDiscount: discountedPrice < originalPrice,
@@ -517,7 +544,8 @@ export async function getComboBySlug(slug: string): Promise<ComboWithDiscount | 
           combo_id,
           product_id,
           quantity,
-          product:products(id, name, slug, price, active, images:product_images(id, url, is_primary, sort_order))
+          allow_flavor_selection,
+          product:products(id, name, slug, price, active, images:product_images(id, url, is_primary, sort_order), flavors:product_flavors(id, product_id, name, stock, active, created_at))
         )
       `,
     )
@@ -533,7 +561,16 @@ export async function getComboBySlug(slug: string): Promise<ComboWithDiscount | 
     return null;
   }
 
-  const combo = data as unknown as ComboWithItems;
+  const rawCombo = data as unknown as ComboWithItems;
+  const combo: ComboWithItems = {
+    ...rawCombo,
+    items: (rawCombo.items ?? []).map((item) => ({
+      ...item,
+      product: item.product
+        ? { ...item.product, flavors: (item.product.flavors ?? []).filter((flavor) => flavor.active) }
+        : item.product,
+    })),
+  };
   const { comboMap } = await getActivePromotionDiscountMaps();
   const originalPrice = Number(combo.price);
   const promo = comboMap.get(combo.id);
@@ -603,7 +640,8 @@ export async function getFeaturedCombos(limit: number): Promise<ComboWithItems[]
           combo_id,
           product_id,
           quantity,
-          product:products(id, name, slug, price, active)
+          allow_flavor_selection,
+          product:products(id, name, slug, price, active, flavors:product_flavors(id, product_id, name, stock, active, created_at))
         )
       `,
     )
@@ -615,7 +653,12 @@ export async function getFeaturedCombos(limit: number): Promise<ComboWithItems[]
     throw error;
   }
 
-  return (data as unknown as ComboWithItems[]) ?? [];
+  const combos = (data as unknown as ComboWithItems[]) ?? [];
+
+  return combos.map((combo) => ({
+    ...combo,
+    requiresFlavorSelection: comboRequiresFlavorSelection(combo.items),
+  }));
 }
 
 export async function getFeaturedProducts(limit: number): Promise<Product[]> {
@@ -635,7 +678,8 @@ export async function getFeaturedProducts(limit: number): Promise<Product[]> {
         active,
         created_at,
         updated_at,
-        images:product_images(id, product_id, url, is_primary, sort_order)
+        images:product_images(id, product_id, url, is_primary, sort_order),
+        flavors:product_flavors(id, product_id, name, stock, active, created_at)
       `,
     )
     .eq("active", true)
@@ -646,7 +690,11 @@ export async function getFeaturedProducts(limit: number): Promise<Product[]> {
     throw error;
   }
 
-  return (data as unknown as Product[]) ?? [];
+  const products = (data as unknown as Product[]) ?? [];
+  return products.map((product) => ({
+    ...product,
+    flavors: (product.flavors ?? []).filter((flavor) => flavor.active),
+  }));
 }
 
 export type PromotionTargetWithPrice = {

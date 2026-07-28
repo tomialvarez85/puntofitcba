@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { formatPrice } from "@/lib/utils/format";
+import { formatComboFlavors, formatPrice } from "@/lib/utils/format";
 
 export default function CartDrawer() {
   const { items, isOpen, closeCart, updateQuantity, removeItem, totalPrice } = useCart();
@@ -41,57 +41,72 @@ export default function CartDrawer() {
         ) : (
           <>
             <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
-              {items.map((item) => (
-                <div key={`${item.type}-${item.id}`} className="flex gap-3 border-b border-zinc-800 pb-4">
-                  <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg bg-zinc-800">
-                    {item.imageUrl ? (
-                      <Image src={item.imageUrl} alt={item.name} fill className="object-cover" />
-                    ) : (
-                      <div className="flex h-full items-center justify-center text-[10px] text-zinc-400">
-                        Sin imagen
-                      </div>
-                    )}
-                  </div>
+              {items.map((item) => {
+                const comboFlavorsLabel = formatComboFlavors(item.comboFlavors);
 
-                  <div className="flex flex-1 flex-col gap-1">
-                    <p className="line-clamp-2 text-sm font-medium text-white">{item.name}</p>
-                    <p className="text-sm font-semibold text-brand-tint">{formatPrice(item.unitPrice)}</p>
+                return (
+                  <div
+                    key={`${item.type}-${item.id}-${item.flavorId ?? "default"}-${comboFlavorsLabel}`}
+                    className="flex gap-3 border-b border-zinc-800 pb-4"
+                  >
+                    <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg bg-zinc-800">
+                      {item.imageUrl ? (
+                        <Image src={item.imageUrl} alt={item.name} fill className="object-cover" />
+                      ) : (
+                        <div className="flex h-full items-center justify-center text-[10px] text-zinc-400">
+                          Sin imagen
+                        </div>
+                      )}
+                    </div>
 
-                    <div className="mt-1 flex items-center justify-between">
-                      <div className="flex items-center rounded-lg border border-zinc-700">
+                    <div className="flex flex-1 flex-col gap-1">
+                      <p className="line-clamp-2 text-sm font-medium text-white">
+                        {item.name}
+                        {item.flavorName ? ` - ${item.flavorName}` : ""}
+                      </p>
+                      {comboFlavorsLabel ? <p className="text-xs text-zinc-400">{comboFlavorsLabel}</p> : null}
+                      <p className="text-sm font-semibold text-brand-tint">{formatPrice(item.unitPrice)}</p>
+
+                      <div className="mt-1 flex items-center justify-between">
+                        <div className="flex items-center rounded-lg border border-zinc-700">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateQuantity(item.type, item.id, item.quantity - 1, item.flavorId, item.comboFlavors)
+                            }
+                            disabled={item.quantity <= 1}
+                            className="flex h-7 w-7 items-center justify-center text-zinc-300 disabled:opacity-30"
+                            aria-label="Restar cantidad"
+                          >
+                            <Minus size={12} />
+                          </button>
+                          <span className="w-6 text-center text-xs font-semibold text-white">{item.quantity}</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateQuantity(item.type, item.id, item.quantity + 1, item.flavorId, item.comboFlavors)
+                            }
+                            disabled={typeof item.stock === "number" && item.quantity >= item.stock}
+                            className="flex h-7 w-7 items-center justify-center text-zinc-300 disabled:opacity-30"
+                            aria-label="Sumar cantidad"
+                          >
+                            <Plus size={12} />
+                          </button>
+                        </div>
+
                         <button
                           type="button"
-                          onClick={() => updateQuantity(item.type, item.id, item.quantity - 1)}
-                          disabled={item.quantity <= 1}
-                          className="flex h-7 w-7 items-center justify-center text-zinc-300 disabled:opacity-30"
-                          aria-label="Restar cantidad"
+                          onClick={() => removeItem(item.type, item.id, item.flavorId, item.comboFlavors)}
+                          aria-label="Eliminar del carrito"
+                          className="text-zinc-500 transition hover:text-red-500"
                         >
-                          <Minus size={12} />
-                        </button>
-                        <span className="w-6 text-center text-xs font-semibold text-white">{item.quantity}</span>
-                        <button
-                          type="button"
-                          onClick={() => updateQuantity(item.type, item.id, item.quantity + 1)}
-                          disabled={typeof item.stock === "number" && item.quantity >= item.stock}
-                          className="flex h-7 w-7 items-center justify-center text-zinc-300 disabled:opacity-30"
-                          aria-label="Sumar cantidad"
-                        >
-                          <Plus size={12} />
+                          <Trash2 size={16} />
                         </button>
                       </div>
-
-                      <button
-                        type="button"
-                        onClick={() => removeItem(item.type, item.id)}
-                        aria-label="Eliminar del carrito"
-                        className="text-zinc-500 transition hover:text-red-500"
-                      >
-                        <Trash2 size={16} />
-                      </button>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             <div className="border-t border-zinc-800 px-5 py-4">

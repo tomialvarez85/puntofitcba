@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Check, ShoppingCart } from "lucide-react";
 import { useCart, type CartItemType } from "@/context/CartContext";
 
@@ -12,12 +13,22 @@ type AddToCartButtonProps = {
   unitPrice: number;
   imageUrl: string | null;
   stock?: number | null;
+  hasFlavors?: boolean;
 };
 
-export default function AddToCartButton({ id, type, name, slug, unitPrice, imageUrl, stock = null }: AddToCartButtonProps) {
+export default function AddToCartButton({
+  id,
+  type,
+  name,
+  slug,
+  unitPrice,
+  imageUrl,
+  stock = null,
+  hasFlavors = false,
+}: AddToCartButtonProps) {
   const { addItem } = useCart();
   const [justAdded, setJustAdded] = useState(false);
-  const isOutOfStock = stock === 0;
+  const isOutOfStock = !hasFlavors && stock === 0;
 
   const handleAddToCart = () => {
     if (isOutOfStock) {
@@ -28,6 +39,20 @@ export default function AddToCartButton({ id, type, name, slug, unitPrice, image
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1500);
   };
+
+  if (hasFlavors) {
+    const detailPath = type === "combo" ? `/combos/${slug}` : `/productos/${slug}`;
+
+    return (
+      <Link
+        href={detailPath}
+        className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand-dark sm:text-sm"
+      >
+        <ShoppingCart size={16} />
+        Elegir sabor
+      </Link>
+    );
+  }
 
   if (isOutOfStock) {
     return (

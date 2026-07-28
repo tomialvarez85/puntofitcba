@@ -81,6 +81,7 @@ export default function ComboCard({ combo, showComboBadge = false }: ComboCardPr
           slug={combo.slug}
           unitPrice={discountedPrice}
           imageUrl={combo.image_url}
+          hasFlavors={combo.requiresFlavorSelection ?? false}
         />
       </div>
     </div>

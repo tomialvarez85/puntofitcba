@@ -3,6 +3,7 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createBrand, updateBrand } from "@/lib/actions/brands";
+import { slugify } from "@/lib/utils/slug";
 import type { Brand } from "@/types/database";
 
 const initialErrors = {
@@ -180,13 +181,4 @@ export default function BrandForm({ brand, mode = "create" }: BrandFormProps) {
       </form>
     </div>
   );
-}
-
-function slugify(value: string) {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-");
 }

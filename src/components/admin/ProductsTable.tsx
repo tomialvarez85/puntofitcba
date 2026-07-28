@@ -72,6 +72,9 @@ export default function ProductsTable({ products }: ProductsTableProps) {
                 const primaryImage = product.images?.find((image) => image.is_primary) ?? product.images?.[0];
                 const categoryName = product.category?.name ?? "Sin categoría";
                 const brandName = product.brand?.name ?? "Sin marca";
+                const flavors = product.flavors ?? [];
+                const hasFlavors = flavors.length > 0;
+                const flavorsStock = flavors.reduce((sum, flavor) => sum + flavor.stock, 0);
 
                 return (
                   <tr key={product.id} className="hover:bg-zinc-800/70">
@@ -99,7 +102,18 @@ export default function ProductsTable({ products }: ProductsTableProps) {
                     <td className="px-4 py-4 text-zinc-300">{categoryName}</td>
                     <td className="px-4 py-4 text-zinc-300">{brandName}</td>
                     <td className="px-4 py-4 text-zinc-300">{formatPrice(Number(product.price))}</td>
-                    <td className="px-4 py-4 text-zinc-300">{product.stock}</td>
+                    <td className="px-4 py-4 text-zinc-300">
+                      {hasFlavors ? (
+                        <div className="flex flex-col items-start gap-1">
+                          <span className="inline-flex rounded-full bg-brand/15 px-2 py-0.5 text-xs font-medium text-brand-tint">
+                            {flavors.length} {flavors.length === 1 ? "sabor" : "sabores"}
+                          </span>
+                          <span className="text-xs text-zinc-500">Stock total: {flavorsStock}</span>
+                        </div>
+                      ) : (
+                        product.stock
+                      )}
+                    </td>
                     <td className="px-4 py-4">
                       <button
                         type="button"
