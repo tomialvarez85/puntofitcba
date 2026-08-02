@@ -30,7 +30,7 @@ export default async function HomePage() {
         <HeroBackground />
 
         <div className="relative z-10 mx-auto max-w-6xl px-4 py-14 text-center sm:px-6 sm:py-20">
-          <h1 className="text-5xl font-extrabold tracking-tight text-amber-300 sm:text-7xl">PUNTOFITCBA</h1>
+          <h1 className="text-5xl font-extrabold tracking-tight text-black sm:text-7xl">PUNTOFITCBA</h1>
           <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-zinc-100 sm:text-lg sm:leading-relaxed">
             Todo lo que necesitás para alcanzar tus objetivos. Trabajamos con las principales marcas de
             suplementación deportiva, ofrecemos asesoramiento personalizado y realizamos envíos a todo el país.
