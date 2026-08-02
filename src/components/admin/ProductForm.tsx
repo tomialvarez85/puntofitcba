@@ -174,7 +174,7 @@ export default function ProductForm({ initialCategories, initialBrands, product,
   const stockValue = useMemo(() => Number(stock || 0), [stock]);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 shadow-xl">
+    <div className="mx-auto max-w-4xl space-y-6 rounded-2xl border border-zinc-700 bg-zinc-800/70 p-6 shadow-xl">
       <div>
         <h1 className="text-2xl font-semibold text-white">{isEditMode ? "Editar producto" : "Nuevo producto"}</h1>
         <p className="mt-1 text-sm text-zinc-400">
@@ -194,7 +194,7 @@ export default function ProductForm({ initialCategories, initialBrands, product,
               id="name"
               value={name}
               onChange={(event) => handleNameChange(event.target.value)}
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none"
+              className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none"
               required
             />
             {errors.name ? <p className="mt-1 text-sm text-red-400">{errors.name}</p> : null}
@@ -209,13 +209,13 @@ export default function ProductForm({ initialCategories, initialBrands, product,
                 id="slug"
                 value={slug}
                 onChange={(event) => setSlug(event.target.value)}
-                className="flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none"
+                className="flex-1 rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none"
                 required
               />
               <button
                 type="button"
                 onClick={() => setSlug(slugify(name))}
-                className="rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-300"
+                className="rounded-lg border border-zinc-600 px-3 py-2 text-sm text-zinc-300"
               >
                 Generar
               </button>
@@ -233,7 +233,7 @@ export default function ProductForm({ initialCategories, initialBrands, product,
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             rows={4}
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none"
+            className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none"
           />
         </div>
 
@@ -249,7 +249,7 @@ export default function ProductForm({ initialCategories, initialBrands, product,
               step="0.01"
               value={price}
               onChange={(event) => setPrice(event.target.value)}
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none"
+              className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none"
               required
             />
             {errors.price ? <p className="mt-1 text-sm text-red-400">{errors.price}</p> : null}
@@ -266,19 +266,19 @@ export default function ProductForm({ initialCategories, initialBrands, product,
               step="1"
               value={stock}
               onChange={(event) => setStock(event.target.value)}
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none"
+              className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none"
               required
             />
             {errors.stock ? <p className="mt-1 text-sm text-red-400">{errors.stock}</p> : null}
             {flavors.length > 0 ? (
-              <p className="mt-1 text-xs text-zinc-500">
+              <p className="mt-1 text-xs text-zinc-400">
                 Este producto tiene sabores cargados: el stock relevante es la suma del stock de cada sabor.
               </p>
             ) : null}
           </div>
         </div>
 
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-950/60 p-4">
+        <div className="rounded-2xl border border-zinc-700 bg-zinc-900/60 p-4">
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h2 className="text-lg font-semibold text-white">Sabores (opcional)</h2>
@@ -289,14 +289,14 @@ export default function ProductForm({ initialCategories, initialBrands, product,
             <button
               type="button"
               onClick={addFlavor}
-              className="rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-200 transition hover:bg-zinc-800"
+              className="rounded-lg border border-zinc-600 px-3 py-2 text-sm text-zinc-200 transition hover:bg-zinc-700"
             >
               + Agregar sabor
             </button>
           </div>
 
           {flavors.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-zinc-700 p-6 text-center text-sm text-zinc-400">
+            <div className="rounded-xl border border-dashed border-zinc-600 p-6 text-center text-sm text-zinc-400">
               Sin sabores agregados. El producto usará su stock general.
             </div>
           ) : (
@@ -304,14 +304,14 @@ export default function ProductForm({ initialCategories, initialBrands, product,
               {flavors.map((flavor, index) => (
                 <div
                   key={index}
-                  className="flex flex-col gap-3 rounded-xl border border-zinc-800 bg-zinc-900/80 p-3 md:flex-row md:items-center"
+                  className="flex flex-col gap-3 rounded-xl border border-zinc-700 bg-zinc-800/80 p-3 md:flex-row md:items-center"
                 >
                   <input
                     type="text"
                     placeholder="Nombre del sabor (ej. Chocolate)"
                     value={flavor.name}
                     onChange={(event) => updateFlavor(index, { name: event.target.value })}
-                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none md:max-w-xs"
+                    className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none md:max-w-xs"
                   />
 
                   <input
@@ -321,7 +321,7 @@ export default function ProductForm({ initialCategories, initialBrands, product,
                     placeholder="Stock"
                     value={flavor.stock}
                     onChange={(event) => updateFlavor(index, { stock: Number(event.target.value) })}
-                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none md:max-w-[120px]"
+                    className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none md:max-w-[120px]"
                   />
 
                   <button
@@ -346,7 +346,7 @@ export default function ProductForm({ initialCategories, initialBrands, product,
               id="category_id"
               value={categoryId}
               onChange={(event) => setCategoryId(event.target.value)}
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none"
+              className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none"
             >
               <option value="">Sin categoría</option>
               {categories.map((category) => (
@@ -365,7 +365,7 @@ export default function ProductForm({ initialCategories, initialBrands, product,
               id="brand_id"
               value={brandId}
               onChange={(event) => setBrandId(event.target.value)}
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none"
+              className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none"
             >
               <option value="">Sin marca</option>
               {brands.map((brand) => (
@@ -377,12 +377,12 @@ export default function ProductForm({ initialCategories, initialBrands, product,
           </div>
         </div>
 
-        <label className="flex items-center gap-3 rounded-lg border border-zinc-700 bg-zinc-950 px-4 py-3 text-sm text-zinc-200">
+        <label className="flex items-center gap-3 rounded-lg border border-zinc-600 bg-zinc-900 px-4 py-3 text-sm text-zinc-200">
           <input
             type="checkbox"
             checked={active}
             onChange={(event) => setActive(event.target.checked)}
-            className="h-4 w-4 rounded border-zinc-700 bg-zinc-900"
+            className="h-4 w-4 rounded border-zinc-600 bg-zinc-800"
           />
           Producto activo
         </label>
@@ -392,7 +392,7 @@ export default function ProductForm({ initialCategories, initialBrands, product,
             <label className="mb-2 block text-sm font-medium text-zinc-200">Imágenes actuales</label>
             <div className="grid gap-3 sm:grid-cols-2">
               {existingImages.map((image) => (
-                <div key={image.id} className="rounded-lg border border-zinc-800 bg-zinc-950/80 p-3">
+                <div key={image.id} className="rounded-lg border border-zinc-700 bg-zinc-900/80 p-3">
                   <img src={image.url} alt={image.id} className="h-32 w-full rounded-lg object-cover" />
                   <div className="mt-3 flex items-center justify-between gap-2 text-sm">
                     <label className="flex items-center gap-2 text-zinc-200">
@@ -428,13 +428,13 @@ export default function ProductForm({ initialCategories, initialBrands, product,
             accept="image/jpeg,image/png,image/webp"
             multiple
             onChange={handleImageSelection}
-            className="block w-full rounded-lg border border-dashed border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-300"
+            className="block w-full rounded-lg border border-dashed border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-zinc-300"
           />
 
           {newPreviews.length > 0 ? (
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {newPreviews.map((preview, index) => (
-                <div key={preview} className="rounded-lg border border-zinc-800 bg-zinc-950/80 p-3">
+                <div key={preview} className="rounded-lg border border-zinc-700 bg-zinc-900/80 p-3">
                   <img src={preview} alt={`preview-${index}`} className="h-32 w-full rounded-lg object-cover" />
                   <div className="mt-3 flex items-center justify-between text-sm">
                     <span className="text-zinc-400">{newImages[index]?.name ?? `Imagen ${index + 1}`}</span>

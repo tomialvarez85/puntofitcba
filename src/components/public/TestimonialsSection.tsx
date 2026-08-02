@@ -15,7 +15,7 @@ export default function TestimonialsSection({ testimonials }: TestimonialsSectio
   }
 
   return (
-    <section className="bg-zinc-900 py-12">
+    <section className="bg-zinc-800 py-12">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-6">
           <h2 className="text-2xl font-bold text-white sm:text-3xl">Qué dicen de nosotros</h2>
@@ -35,7 +35,7 @@ export default function TestimonialsSection({ testimonials }: TestimonialsSectio
 
 function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
   return (
-    <div className="flex h-full flex-col rounded-2xl border border-zinc-700 bg-zinc-800 p-6 shadow-sm">
+    <div className="flex h-full flex-col rounded-2xl border border-zinc-600 bg-zinc-700 p-6 shadow-sm">
       <Quote size={28} className="text-brand-light" aria-hidden="true" />
       <p className="mt-3 line-clamp-4 flex-1 text-sm leading-relaxed text-zinc-300">{testimonial.review_text}</p>
       <div className="mt-5 flex items-center gap-3">
@@ -44,7 +44,7 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
             <Image src={testimonial.photo_url} alt={testimonial.customer_name} fill className="object-cover" />
           </div>
         ) : (
-          <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-zinc-700 text-zinc-400">
+          <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-zinc-600 text-zinc-400">
             <User size={20} />
           </div>
         )}

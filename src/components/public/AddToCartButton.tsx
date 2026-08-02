@@ -59,7 +59,7 @@ export default function AddToCartButton({
       <button
         type="button"
         disabled
-        className="mt-3 flex w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-lg bg-zinc-800 px-3 py-2 text-xs font-semibold text-zinc-500 sm:text-sm"
+        className="mt-3 flex w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-lg bg-zinc-700 px-3 py-2 text-xs font-semibold text-zinc-500 sm:text-sm"
       >
         Sin stock
       </button>

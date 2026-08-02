@@ -103,7 +103,7 @@ export default function NewProductForm({ initialCategories }: NewProductFormProp
   const stockValue = useMemo(() => Number(stock || 0), [stock]);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 shadow-xl">
+    <div className="mx-auto max-w-4xl space-y-6 rounded-2xl border border-zinc-700 bg-zinc-800/70 p-6 shadow-xl">
       <div>
         <h1 className="text-2xl font-semibold text-white">Nuevo producto</h1>
         <p className="mt-1 text-sm text-zinc-400">
@@ -121,7 +121,7 @@ export default function NewProductForm({ initialCategories }: NewProductFormProp
               id="name"
               value={name}
               onChange={(event) => setName(event.target.value)}
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none"
+              className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none"
               required
             />
             {errors.name ? <p className="mt-1 text-sm text-red-400">{errors.name}</p> : null}
@@ -136,13 +136,13 @@ export default function NewProductForm({ initialCategories }: NewProductFormProp
                 id="slug"
                 value={slug}
                 onChange={(event) => setSlug(event.target.value)}
-                className="flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none"
+                className="flex-1 rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none"
                 required
               />
               <button
                 type="button"
                 onClick={() => setSlug(slugify(name))}
-                className="rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-300"
+                className="rounded-lg border border-zinc-600 px-3 py-2 text-sm text-zinc-300"
               >
                 Generar
               </button>
@@ -160,7 +160,7 @@ export default function NewProductForm({ initialCategories }: NewProductFormProp
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             rows={4}
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none"
+            className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none"
           />
         </div>
 
@@ -176,7 +176,7 @@ export default function NewProductForm({ initialCategories }: NewProductFormProp
               step="0.01"
               value={price}
               onChange={(event) => setPrice(event.target.value)}
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none"
+              className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none"
               required
             />
             {errors.price ? <p className="mt-1 text-sm text-red-400">{errors.price}</p> : null}
@@ -193,7 +193,7 @@ export default function NewProductForm({ initialCategories }: NewProductFormProp
               step="1"
               value={stock}
               onChange={(event) => setStock(event.target.value)}
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none"
+              className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none"
               required
             />
             {errors.stock ? <p className="mt-1 text-sm text-red-400">{errors.stock}</p> : null}
@@ -209,7 +209,7 @@ export default function NewProductForm({ initialCategories }: NewProductFormProp
               id="category_id"
               value={categoryId}
               onChange={(event) => setCategoryId(event.target.value)}
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none"
+              className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none"
             >
               <option value="">Sin categoría</option>
               {categories.map((category) => (
@@ -220,12 +220,12 @@ export default function NewProductForm({ initialCategories }: NewProductFormProp
             </select>
           </div>
 
-          <label className="flex items-center gap-3 rounded-lg border border-zinc-700 bg-zinc-950 px-4 py-3 text-sm text-zinc-200">
+          <label className="flex items-center gap-3 rounded-lg border border-zinc-600 bg-zinc-900 px-4 py-3 text-sm text-zinc-200">
             <input
               type="checkbox"
               checked={active}
               onChange={(event) => setActive(event.target.checked)}
-              className="h-4 w-4 rounded border-zinc-700 bg-zinc-900"
+              className="h-4 w-4 rounded border-zinc-600 bg-zinc-800"
             />
             Producto activo
           </label>
@@ -241,13 +241,13 @@ export default function NewProductForm({ initialCategories }: NewProductFormProp
             accept="image/jpeg,image/png,image/webp"
             multiple
             onChange={handleImageSelection}
-            className="block w-full rounded-lg border border-dashed border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-300"
+            className="block w-full rounded-lg border border-dashed border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-zinc-300"
           />
 
           {previews.length > 0 ? (
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {previews.map((preview, index) => (
-                <div key={preview} className="rounded-lg border border-zinc-800 bg-zinc-950/80 p-3">
+                <div key={preview} className="rounded-lg border border-zinc-700 bg-zinc-900/80 p-3">
                   <img src={preview} alt={`preview-${index}`} className="h-32 w-full rounded-lg object-cover" />
                   <div className="mt-3 flex items-center justify-between text-sm">
                     <span className="text-zinc-400">{images[index]?.name ?? `Imagen ${index + 1}`}</span>

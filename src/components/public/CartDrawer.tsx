@@ -16,10 +16,10 @@ export default function CartDrawer() {
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/50" onClick={closeCart}>
       <div
-        className="flex h-full w-full max-w-sm flex-col bg-zinc-900 shadow-2xl"
+        className="flex h-full w-full max-w-sm flex-col bg-zinc-800 shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-zinc-800 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-zinc-700 px-5 py-4">
           <h2 className="text-lg font-semibold text-white">Tu carrito</h2>
           <button type="button" onClick={closeCart} aria-label="Cerrar carrito">
             <X size={20} className="text-zinc-400" />
@@ -47,9 +47,9 @@ export default function CartDrawer() {
                 return (
                   <div
                     key={`${item.type}-${item.id}-${item.flavorId ?? "default"}-${comboFlavorsLabel}`}
-                    className="flex gap-3 border-b border-zinc-800 pb-4"
+                    className="flex gap-3 border-b border-zinc-700 pb-4"
                   >
-                    <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg bg-zinc-800">
+                    <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg bg-zinc-700">
                       {item.imageUrl ? (
                         <Image src={item.imageUrl} alt={item.name} fill className="object-cover" />
                       ) : (
@@ -68,7 +68,7 @@ export default function CartDrawer() {
                       <p className="text-sm font-semibold text-brand-tint">{formatPrice(item.unitPrice)}</p>
 
                       <div className="mt-1 flex items-center justify-between">
-                        <div className="flex items-center rounded-lg border border-zinc-700">
+                        <div className="flex items-center rounded-lg border border-zinc-600">
                           <button
                             type="button"
                             onClick={() =>
@@ -98,7 +98,7 @@ export default function CartDrawer() {
                           type="button"
                           onClick={() => removeItem(item.type, item.id, item.flavorId, item.comboFlavors)}
                           aria-label="Eliminar del carrito"
-                          className="text-zinc-500 transition hover:text-red-500"
+                          className="text-zinc-400 transition hover:text-red-500"
                         >
                           <Trash2 size={16} />
                         </button>
@@ -109,7 +109,7 @@ export default function CartDrawer() {
               })}
             </div>
 
-            <div className="border-t border-zinc-800 px-5 py-4">
+            <div className="border-t border-zinc-700 px-5 py-4">
               <div className="mb-4 flex items-center justify-between text-base font-semibold text-white">
                 <span>Total</span>
                 <span>{formatPrice(totalPrice)}</span>

@@ -21,9 +21,9 @@ export default function ProductCard({ product }: ProductCardProps) {
   const hasFlavors = (product.flavors?.length ?? 0) > 0;
 
   return (
-    <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900 shadow-sm transition hover:shadow-lg">
+    <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-800 shadow-sm transition hover:shadow-lg">
       <Link href={`/productos/${product.slug}`} className="flex flex-1 flex-col">
-        <div className="relative aspect-square w-full overflow-hidden bg-zinc-800">
+        <div className="relative aspect-square w-full overflow-hidden bg-zinc-700">
           {primaryImage ? (
             <Image
               src={primaryImage.url}

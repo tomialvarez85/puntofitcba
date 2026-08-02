@@ -155,7 +155,7 @@ export default function PromotionForm({ initialTargets, promotion, mode = "creat
   };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 shadow-xl">
+    <div className="mx-auto max-w-5xl space-y-6 rounded-2xl border border-zinc-700 bg-zinc-800/70 p-6 shadow-xl">
       <div>
         <h1 className="text-2xl font-semibold text-white">{mode === "create" ? "Nueva promoción" : "Editar promoción"}</h1>
         <p className="mt-1 text-sm text-zinc-400">
@@ -173,7 +173,7 @@ export default function PromotionForm({ initialTargets, promotion, mode = "creat
               id="name"
               value={name}
               onChange={(event) => setName(event.target.value)}
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none"
+              className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none"
               required
             />
             {errors.name ? <p className="mt-1 text-sm text-red-400">{errors.name}</p> : null}
@@ -195,7 +195,7 @@ export default function PromotionForm({ initialTargets, promotion, mode = "creat
                   setDiscountValue(nextValue === "percentage" ? "20" : "100");
                 }
               }}
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none"
+              className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none"
             >
               <option value="percentage">Porcentaje</option>
               <option value="fixed_amount">Monto fijo</option>
@@ -219,9 +219,9 @@ export default function PromotionForm({ initialTargets, promotion, mode = "creat
                 value={discountValue}
                 onChange={(event) => setDiscountValue(event.target.value)}
                 disabled={discountType === "2x1"}
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none disabled:opacity-60"
+                className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none disabled:opacity-60"
               />
-              <span className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-300">
+              <span className="rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-zinc-300">
                 {discountType === "percentage" ? "%" : discountType === "fixed_amount" ? "$" : "x"}
               </span>
             </div>
@@ -237,7 +237,7 @@ export default function PromotionForm({ initialTargets, promotion, mode = "creat
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               rows={4}
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none"
+              className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none"
             />
           </div>
         </div>
@@ -252,7 +252,7 @@ export default function PromotionForm({ initialTargets, promotion, mode = "creat
               type="datetime-local"
               value={startDate}
               onChange={(event) => setStartDate(event.target.value)}
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none"
+              className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none"
             />
             {errors.start_date ? <p className="mt-1 text-sm text-red-400">{errors.start_date}</p> : null}
           </div>
@@ -266,13 +266,13 @@ export default function PromotionForm({ initialTargets, promotion, mode = "creat
               type="datetime-local"
               value={endDate}
               onChange={(event) => setEndDate(event.target.value)}
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none"
+              className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none"
             />
             {errors.end_date ? <p className="mt-1 text-sm text-red-400">{errors.end_date}</p> : null}
           </div>
         </div>
 
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-950/60 p-4">
+        <div className="rounded-2xl border border-zinc-700 bg-zinc-900/60 p-4">
           <div className="mb-4">
             <h2 className="text-lg font-semibold text-white">Productos y combos afectados</h2>
             <p className="text-sm text-zinc-400">Buscá y seleccioná qué productos o combos entran en la promoción.</p>
@@ -283,7 +283,7 @@ export default function PromotionForm({ initialTargets, promotion, mode = "creat
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
             placeholder="Buscar por nombre"
-            className="mb-4 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none"
+            className="mb-4 w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none"
           />
 
           <div className="max-h-72 space-y-2 overflow-y-auto pr-2">
@@ -293,18 +293,18 @@ export default function PromotionForm({ initialTargets, promotion, mode = "creat
               return (
                 <label
                   key={`${target.type}-${target.id}`}
-                  className="flex cursor-pointer items-center justify-between rounded-lg border border-zinc-800 bg-zinc-900/80 px-3 py-3"
+                  className="flex cursor-pointer items-center justify-between rounded-lg border border-zinc-700 bg-zinc-800/80 px-3 py-3"
                 >
                   <div className="flex items-center gap-3">
                     <input
                       type="checkbox"
                       checked={isSelected}
                       onChange={() => toggleTarget(`${target.type}:${target.id}`)}
-                      className="h-4 w-4 rounded border-zinc-700 bg-zinc-900"
+                      className="h-4 w-4 rounded border-zinc-600 bg-zinc-800"
                     />
                     <div>
                       <p className="text-sm font-medium text-white">{target.name}</p>
-                      <p className="text-xs text-zinc-500">{target.type === "product" ? "Producto" : "Combo"}</p>
+                      <p className="text-xs text-zinc-400">{target.type === "product" ? "Producto" : "Combo"}</p>
                     </div>
                   </div>
                   <div className="text-sm text-zinc-400">{formatPrice(Number(target.price))}</div>
@@ -325,28 +325,28 @@ export default function PromotionForm({ initialTargets, promotion, mode = "creat
             type="file"
             accept="image/jpeg,image/png,image/webp"
             onChange={handleImageSelection}
-            className="block w-full rounded-lg border border-dashed border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-300"
+            className="block w-full rounded-lg border border-dashed border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-zinc-300"
           />
 
           {previewUrl ? (
-            <div className="mt-4 max-w-sm rounded-xl border border-zinc-800 bg-zinc-950/80 p-3">
+            <div className="mt-4 max-w-sm rounded-xl border border-zinc-700 bg-zinc-900/80 p-3">
               <img src={previewUrl} alt="preview promoción" className="h-40 w-full rounded-lg object-cover" />
             </div>
           ) : null}
 
           {isEditMode && promotion?.image_url ? (
-            <div className="mt-3 rounded-xl border border-zinc-800 bg-zinc-950/80 p-3 text-sm text-zinc-400">
+            <div className="mt-3 rounded-xl border border-zinc-700 bg-zinc-900/80 p-3 text-sm text-zinc-400">
               Imagen actual cargada. Si subís otra, reemplazará la anterior.
             </div>
           ) : null}
         </div>
 
-        <label className="flex items-center gap-3 rounded-lg border border-zinc-700 bg-zinc-950 px-4 py-3 text-sm text-zinc-200">
+        <label className="flex items-center gap-3 rounded-lg border border-zinc-600 bg-zinc-900 px-4 py-3 text-sm text-zinc-200">
           <input
             type="checkbox"
             checked={active}
             onChange={(event) => setActive(event.target.checked)}
-            className="h-4 w-4 rounded border-zinc-700 bg-zinc-900"
+            className="h-4 w-4 rounded border-zinc-600 bg-zinc-800"
           />
           Promoción activa / habilitada
         </label>

@@ -43,7 +43,7 @@ export default function SiteHeader({ categories }: SiteHeaderProps) {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-800 bg-zinc-950 text-zinc-100">
+    <header className="sticky top-0 z-40 border-b border-zinc-700 bg-zinc-900 text-zinc-100">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-3 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5 leading-none">
           <Image src="/logo-icon.png" alt="Punto Fit CBA" width={40} height={40} className="h-10 w-10" priority />
@@ -76,7 +76,7 @@ export default function SiteHeader({ categories }: SiteHeaderProps) {
 
             <div
               role="menu"
-              className={`absolute left-0 top-full z-50 mt-2 max-h-[70vh] w-56 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-zinc-800 bg-zinc-900 py-2 shadow-lg transition duration-150 ease-out ${
+              className={`absolute left-0 top-full z-50 mt-2 max-h-[70vh] w-56 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-zinc-700 bg-zinc-800 py-2 shadow-lg transition duration-150 ease-out ${
                 isProductsOpen
                   ? "visible translate-y-0 opacity-100"
                   : "invisible -translate-y-1 opacity-0 sm:group-hover:visible sm:group-hover:translate-y-0 sm:group-hover:opacity-100"
@@ -86,21 +86,21 @@ export default function SiteHeader({ categories }: SiteHeaderProps) {
                 href="/productos"
                 role="menuitem"
                 onClick={() => setIsProductsOpen(false)}
-                className="block whitespace-nowrap px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-800 hover:text-brand-tint"
+                className="block whitespace-nowrap px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-700 hover:text-brand-tint"
               >
                 Ver todos los productos
               </Link>
 
               {categories.length > 0 ? (
                 <>
-                  <div className="my-1 border-t border-zinc-800" />
+                  <div className="my-1 border-t border-zinc-700" />
                   {categories.map((category) => (
                     <Link
                       key={category.id}
                       href={`/productos?categoria=${category.slug}`}
                       role="menuitem"
                       onClick={() => setIsProductsOpen(false)}
-                      className="block whitespace-nowrap px-4 py-2 text-sm text-zinc-300 transition hover:bg-zinc-800 hover:text-brand-tint"
+                      className="block whitespace-nowrap px-4 py-2 text-sm text-zinc-300 transition hover:bg-zinc-700 hover:text-brand-tint"
                     >
                       {category.name}
                     </Link>
@@ -122,7 +122,7 @@ export default function SiteHeader({ categories }: SiteHeaderProps) {
             href="/admin/login"
             aria-label="Acceso administrador"
             title="Acceso administrador"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-800 hover:text-zinc-300"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-zinc-400 transition hover:bg-zinc-700 hover:text-zinc-300"
           >
             <Lock size={16} />
           </Link>
@@ -131,7 +131,7 @@ export default function SiteHeader({ categories }: SiteHeaderProps) {
             type="button"
             onClick={openCart}
             aria-label={`Carrito de compras, ${totalItems} producto${totalItems === 1 ? "" : "s"}`}
-            className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-zinc-700 text-zinc-300 transition hover:bg-zinc-800"
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-zinc-600 text-zinc-300 transition hover:bg-zinc-700"
           >
             <ShoppingCart size={18} />
             <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-brand text-[10px] font-bold text-white">

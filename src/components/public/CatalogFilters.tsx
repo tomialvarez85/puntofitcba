@@ -73,7 +73,7 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
         className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
           activeCategory === ""
             ? "bg-brand text-white"
-            : "border border-zinc-700 text-zinc-300 hover:border-brand-tint"
+            : "border border-zinc-600 text-zinc-300 hover:border-brand-tint"
         }`}
       >
         Todas
@@ -86,7 +86,7 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
           className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
             activeCategory === category.slug
               ? "bg-brand text-white"
-              : "border border-zinc-700 text-zinc-300 hover:border-brand-tint"
+              : "border border-zinc-600 text-zinc-300 hover:border-brand-tint"
           }`}
         >
           {category.name}
@@ -103,7 +103,7 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
         className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
           activeBrand === ""
             ? "bg-brand text-white"
-            : "border border-zinc-700 text-zinc-300 hover:border-brand-tint"
+            : "border border-zinc-600 text-zinc-300 hover:border-brand-tint"
         }`}
       >
         Todas
@@ -116,7 +116,7 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
           className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
             activeBrand === brand.slug
               ? "bg-brand text-white"
-              : "border border-zinc-700 text-zinc-300 hover:border-brand-tint"
+              : "border border-zinc-600 text-zinc-300 hover:border-brand-tint"
           }`}
         >
           {brand.name}
@@ -129,7 +129,7 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
     <select
       value={activeSort}
       onChange={(event) => updateParams({ orden: event.target.value })}
-      className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-300 outline-none"
+      className="rounded-lg border border-zinc-600 bg-zinc-800 px-3 py-2 text-sm text-zinc-300 outline-none"
     >
       {SORT_OPTIONS.map((option) => (
         <option key={option.value} value={option.value}>
@@ -148,13 +148,13 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
             placeholder="Buscar..."
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-900 py-2 pl-9 pr-3 text-sm text-white outline-none placeholder:text-zinc-500 focus:border-brand-tint"
+            className="w-full rounded-lg border border-zinc-600 bg-zinc-800 py-2 pl-9 pr-3 text-sm text-white outline-none placeholder:text-zinc-400 focus:border-brand-tint"
           />
         </div>
         <button
           type="button"
           onClick={() => setIsMobileOpen(true)}
-          className="relative flex flex-shrink-0 items-center justify-center rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-300"
+          className="relative flex flex-shrink-0 items-center justify-center rounded-lg border border-zinc-600 px-3 py-2 text-sm text-zinc-300"
         >
           <SlidersHorizontal size={16} />
           {hasActiveFilters ? (
@@ -168,7 +168,7 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
           className="fixed inset-0 z-50 flex items-end bg-black/50 sm:hidden"
           onClick={() => setIsMobileOpen(false)}
         >
-          <div className="w-full rounded-t-2xl bg-zinc-900 p-5" onClick={(event) => event.stopPropagation()}>
+          <div className="w-full rounded-t-2xl bg-zinc-800 p-5" onClick={(event) => event.stopPropagation()}>
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-base font-semibold text-white">Filtros</h2>
               <button type="button" onClick={() => setIsMobileOpen(false)} aria-label="Cerrar filtros">
@@ -199,7 +199,7 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
               <button
                 type="button"
                 onClick={clearFilters}
-                className="flex-1 rounded-lg border border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-300"
+                className="flex-1 rounded-lg border border-zinc-600 px-4 py-2 text-sm font-medium text-zinc-300"
               >
                 Limpiar filtros
               </button>
@@ -222,7 +222,7 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
             placeholder="Buscar..."
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-900 py-2 pl-9 pr-3 text-sm text-white outline-none placeholder:text-zinc-500 focus:border-brand-tint"
+            className="w-full rounded-lg border border-zinc-600 bg-zinc-800 py-2 pl-9 pr-3 text-sm text-white outline-none placeholder:text-zinc-400 focus:border-brand-tint"
           />
         </div>
 

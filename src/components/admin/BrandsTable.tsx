@@ -43,10 +43,10 @@ export default function BrandsTable({ brands }: BrandsTableProps) {
         </div>
       ) : null}
 
-      <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/70 shadow-xl">
+      <div className="overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-800/70 shadow-xl">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-zinc-800 text-sm">
-            <thead className="bg-zinc-950/70 text-left text-zinc-400">
+          <table className="min-w-full divide-y divide-zinc-700 text-sm">
+            <thead className="bg-zinc-900/70 text-left text-zinc-400">
               <tr>
                 <th className="px-4 py-3 font-medium">Logo</th>
                 <th className="px-4 py-3 font-medium">Nombre</th>
@@ -55,9 +55,9 @@ export default function BrandsTable({ brands }: BrandsTableProps) {
                 <th className="px-4 py-3 font-medium">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-800">
+            <tbody className="divide-y divide-zinc-700">
               {brands.map((brand) => (
-                <tr key={brand.id} className="hover:bg-zinc-800/70">
+                <tr key={brand.id} className="hover:bg-zinc-700/70">
                   <td className="px-4 py-4">
                     {brand.logo_url ? (
                       <img
@@ -66,7 +66,7 @@ export default function BrandsTable({ brands }: BrandsTableProps) {
                         className="h-10 w-10 rounded-lg bg-white object-contain p-1"
                       />
                     ) : (
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-zinc-800 text-[10px] text-zinc-500">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-zinc-700 text-[10px] text-zinc-400">
                         Sin logo
                       </div>
                     )}
@@ -80,7 +80,7 @@ export default function BrandsTable({ brands }: BrandsTableProps) {
                     <div className="flex items-center gap-2">
                       <Link
                         href={`/admin/brands/${brand.id}/edit`}
-                        className="rounded-md border border-zinc-700 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-800"
+                        className="rounded-md border border-zinc-600 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-700"
                       >
                         Editar
                       </Link>
@@ -88,7 +88,7 @@ export default function BrandsTable({ brands }: BrandsTableProps) {
                         type="button"
                         onClick={() => setSelectedBrand(brand)}
                         disabled={isPending}
-                        className="rounded-md border border-zinc-700 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-70"
+                        className="rounded-md border border-zinc-600 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-70"
                       >
                         Eliminar
                       </button>

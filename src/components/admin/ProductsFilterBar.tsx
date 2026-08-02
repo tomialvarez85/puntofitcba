@@ -54,21 +54,21 @@ export default function ProductsFilterBar({ categories }: ProductsFilterBarProps
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 shadow-xl sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-3 rounded-2xl border border-zinc-700 bg-zinc-800/70 p-4 shadow-xl sm:flex-row sm:items-center">
       <div className="relative flex-1 sm:max-w-xs">
         <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
         <input
           value={searchInput}
           onChange={(event) => setSearchInput(event.target.value)}
           placeholder="Buscar por nombre..."
-          className="w-full rounded-lg border border-zinc-700 bg-zinc-950 py-2 pl-9 pr-3 text-sm text-white outline-none placeholder:text-zinc-500 focus:border-brand-tint"
+          className="w-full rounded-lg border border-zinc-600 bg-zinc-900 py-2 pl-9 pr-3 text-sm text-white outline-none placeholder:text-zinc-400 focus:border-brand-tint"
         />
       </div>
 
       <select
         value={activeCategory}
         onChange={(event) => updateParams({ categoria: event.target.value || null })}
-        className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none sm:w-56"
+        className="rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none sm:w-56"
       >
         <option value="">Todas las categorías</option>
         {categories.map((category) => (

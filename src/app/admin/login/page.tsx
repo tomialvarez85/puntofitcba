@@ -30,14 +30,14 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-zinc-950 px-6 py-16 text-zinc-50">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-zinc-900 px-6 py-16 text-zinc-50">
       <div className="mb-8 rounded-2xl bg-white px-8 py-5 shadow-lg">
         <Image src="/logo-mark.png" alt="Punto Fit CBA" width={627} height={377} className="h-20 w-auto sm:h-24" priority />
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-900/70 p-8 shadow-xl"
+        className="w-full max-w-md rounded-2xl border border-zinc-700 bg-zinc-800/70 p-8 shadow-xl"
       >
         <h1 className="text-2xl font-semibold">Acceso administrador</h1>
         <p className="mt-2 text-sm text-zinc-400">
@@ -55,7 +55,7 @@ export default function AdminLoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm outline-none"
+              className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm outline-none"
             />
           </div>
 
@@ -69,7 +69,7 @@ export default function AdminLoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm outline-none"
+              className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm outline-none"
             />
           </div>
         </div>
@@ -84,7 +84,7 @@ export default function AdminLoginPage() {
 
         <Link
           href="/"
-          className="mt-3 block w-full rounded-lg border border-zinc-700 px-4 py-2 text-center text-sm font-medium text-zinc-300 transition hover:bg-zinc-800"
+          className="mt-3 block w-full rounded-lg border border-zinc-600 px-4 py-2 text-center text-sm font-medium text-zinc-300 transition hover:bg-zinc-700"
         >
           Volver al inicio
         </Link>

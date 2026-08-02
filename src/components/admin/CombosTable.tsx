@@ -53,10 +53,10 @@ export default function CombosTable({ combos }: CombosTableProps) {
         </div>
       ) : null}
 
-      <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/70 shadow-xl">
+      <div className="overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-800/70 shadow-xl">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-zinc-800 text-sm">
-            <thead className="bg-zinc-950/70 text-left text-zinc-400">
+          <table className="min-w-full divide-y divide-zinc-700 text-sm">
+            <thead className="bg-zinc-900/70 text-left text-zinc-400">
               <tr>
                 <th className="px-4 py-3 font-medium">Combo</th>
                 <th className="px-4 py-3 font-medium">Precio</th>
@@ -65,12 +65,12 @@ export default function CombosTable({ combos }: CombosTableProps) {
                 <th className="px-4 py-3 font-medium">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-800">
+            <tbody className="divide-y divide-zinc-700">
               {combos.map((combo) => {
                 const items = Array.isArray(combo.items) ? combo.items : [];
 
                 return (
-                  <tr key={combo.id} className="hover:bg-zinc-800/70">
+                  <tr key={combo.id} className="hover:bg-zinc-700/70">
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-3">
                         {combo.image_url ? (
@@ -82,13 +82,13 @@ export default function CombosTable({ combos }: CombosTableProps) {
                             className="h-12 w-12 rounded-lg object-cover"
                           />
                         ) : (
-                          <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-zinc-800 text-xs text-zinc-500">
+                          <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-zinc-700 text-xs text-zinc-400">
                             Sin foto
                           </div>
                         )}
                         <div>
                           <p className="font-medium text-white">{combo.name}</p>
-                          <p className="text-xs text-zinc-500">{combo.slug}</p>
+                          <p className="text-xs text-zinc-400">{combo.slug}</p>
                         </div>
                       </div>
                     </td>
@@ -102,7 +102,7 @@ export default function CombosTable({ combos }: CombosTableProps) {
                         className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium transition ${
                           combo.active
                             ? "bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25"
-                            : "bg-zinc-700/70 text-zinc-300 hover:bg-zinc-600"
+                            : "bg-zinc-600/70 text-zinc-300 hover:bg-zinc-500"
                         } ${isPending ? "cursor-not-allowed opacity-70" : ""}`}
                       >
                         {combo.active ? "Activo" : "Inactivo"}
@@ -112,7 +112,7 @@ export default function CombosTable({ combos }: CombosTableProps) {
                       <div className="flex items-center gap-2">
                         <Link
                           href={`/admin/combos/${combo.id}/edit`}
-                          className="rounded-md border border-zinc-700 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-800"
+                          className="rounded-md border border-zinc-600 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-700"
                         >
                           Editar
                         </Link>
@@ -120,7 +120,7 @@ export default function CombosTable({ combos }: CombosTableProps) {
                           type="button"
                           onClick={() => setSelectedCombo(combo)}
                           disabled={isPending}
-                          className="rounded-md border border-zinc-700 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-70"
+                          className="rounded-md border border-zinc-600 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-70"
                         >
                           Eliminar
                         </button>
@@ -136,7 +136,7 @@ export default function CombosTable({ combos }: CombosTableProps) {
 
       {selectedCombo ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
-          <div className="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-900 p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl border border-zinc-700 bg-zinc-800 p-6 shadow-2xl">
             <h2 className="text-lg font-semibold text-white">Eliminar combo</h2>
             <p className="mt-2 text-sm text-zinc-400">
               ¿Estás seguro que querés eliminar <span className="font-medium text-white">{selectedCombo.name}</span>?
@@ -147,7 +147,7 @@ export default function CombosTable({ combos }: CombosTableProps) {
               <button
                 type="button"
                 onClick={() => setSelectedCombo(null)}
-                className="rounded-lg border border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-200 transition hover:bg-zinc-800"
+                className="rounded-lg border border-zinc-600 px-4 py-2 text-sm font-medium text-zinc-200 transition hover:bg-zinc-700"
               >
                 Cancelar
               </button>

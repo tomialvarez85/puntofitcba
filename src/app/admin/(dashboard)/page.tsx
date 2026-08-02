@@ -35,7 +35,7 @@ export default async function AdminPage() {
         </Link>
       ) : null}
 
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 shadow-xl">
+      <div className="rounded-2xl border border-zinc-700 bg-zinc-800/70 p-6 shadow-xl">
         <h1 className="text-2xl font-semibold text-white">Bienvenido de nuevo</h1>
         <p className="mt-1 text-sm text-zinc-400">Este es el resumen de Punto Fit CBA.</p>
       </div>
@@ -48,7 +48,7 @@ export default async function AdminPage() {
             <div
               key={card.label}
               className={`rounded-2xl border p-5 shadow-xl ${
-                card.alert ? "border-amber-700/40 bg-amber-950/20" : "border-zinc-800 bg-zinc-900/70"
+                card.alert ? "border-amber-700/40 bg-amber-950/20" : "border-zinc-700 bg-zinc-800/70"
               }`}
             >
               <Icon size={20} className={card.alert ? "text-amber-400" : "text-brand-tint"} />
@@ -61,20 +61,20 @@ export default async function AdminPage() {
         })}
       </div>
 
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 shadow-xl">
+      <div className="rounded-2xl border border-zinc-700 bg-zinc-800/70 p-6 shadow-xl">
         <h2 className="text-lg font-semibold text-white">Accesos rápidos</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           {quickLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="flex items-center justify-between gap-3 rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-4 text-sm font-medium text-zinc-200 transition hover:border-brand hover:bg-zinc-900"
+              className="flex items-center justify-between gap-3 rounded-xl border border-zinc-600 bg-zinc-900 px-4 py-4 text-sm font-medium text-zinc-200 transition hover:border-brand hover:bg-zinc-800"
             >
               <span className="flex items-center gap-2">
                 <Plus size={18} className="text-brand-tint" />
                 {link.label}
               </span>
-              <ArrowRight size={16} className="text-zinc-500" />
+              <ArrowRight size={16} className="text-zinc-400" />
             </Link>
           ))}
         </div>

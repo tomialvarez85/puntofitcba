@@ -43,10 +43,10 @@ export default function PromotionsTable({ promotions }: PromotionsTableProps) {
         </div>
       ) : null}
 
-      <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/70 shadow-xl">
+      <div className="overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-800/70 shadow-xl">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-zinc-800 text-sm">
-            <thead className="bg-zinc-950/70 text-left text-zinc-400">
+          <table className="min-w-full divide-y divide-zinc-700 text-sm">
+            <thead className="bg-zinc-900/70 text-left text-zinc-400">
               <tr>
                 <th className="px-4 py-3 font-medium">Promoción</th>
                 <th className="px-4 py-3 font-medium">Descuento</th>
@@ -56,7 +56,7 @@ export default function PromotionsTable({ promotions }: PromotionsTableProps) {
                 <th className="px-4 py-3 font-medium">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-800">
+            <tbody className="divide-y divide-zinc-700">
               {promotions.map((promotion) => {
                 const labels = (promotion.links ?? [])
                   .map((link) => link.product?.name ?? link.combo?.name)
@@ -65,11 +65,11 @@ export default function PromotionsTable({ promotions }: PromotionsTableProps) {
                 const status = getPromotionStatus(promotion.start_date, promotion.end_date, promotion.active);
 
                 return (
-                  <tr key={promotion.id} className="hover:bg-zinc-800/70">
+                  <tr key={promotion.id} className="hover:bg-zinc-700/70">
                     <td className="px-4 py-4">
                       <div>
                         <p className="font-medium text-white">{promotion.name}</p>
-                        <p className="mt-1 text-xs text-zinc-500">{promotion.description ?? "Sin descripción"}</p>
+                        <p className="mt-1 text-xs text-zinc-400">{promotion.description ?? "Sin descripción"}</p>
                       </div>
                     </td>
                     <td className="px-4 py-4 text-zinc-300">
@@ -83,13 +83,13 @@ export default function PromotionsTable({ promotions }: PromotionsTableProps) {
                       {labels.length > 0 ? (
                         <div className="flex flex-wrap gap-2">
                           {labels.map((label) => (
-                            <span key={label} className="rounded-full border border-zinc-700 bg-zinc-800 px-2.5 py-1 text-xs text-zinc-200">
+                            <span key={label} className="rounded-full border border-zinc-600 bg-zinc-700 px-2.5 py-1 text-xs text-zinc-200">
                               {label}
                             </span>
                           ))}
                         </div>
                       ) : (
-                        <span className="text-zinc-500">Sin vínculos</span>
+                        <span className="text-zinc-400">Sin vínculos</span>
                       )}
                     </td>
                     <td className="px-4 py-4 text-zinc-300">
@@ -107,7 +107,7 @@ export default function PromotionsTable({ promotions }: PromotionsTableProps) {
                               ? "bg-sky-500/15 text-sky-400"
                               : status === "Pausada"
                                 ? "bg-amber-500/15 text-amber-400"
-                                : "bg-zinc-700/70 text-zinc-300"
+                                : "bg-zinc-600/70 text-zinc-300"
                         }`}
                       >
                         {status}
@@ -117,7 +117,7 @@ export default function PromotionsTable({ promotions }: PromotionsTableProps) {
                       <div className="flex items-center gap-2">
                         <Link
                           href={`/admin/promotions/${promotion.id}/edit`}
-                          className="rounded-md border border-zinc-700 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-800"
+                          className="rounded-md border border-zinc-600 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-700"
                         >
                           Editar
                         </Link>
@@ -125,7 +125,7 @@ export default function PromotionsTable({ promotions }: PromotionsTableProps) {
                           type="button"
                           onClick={() => setSelectedPromotion(promotion)}
                           disabled={isPending}
-                          className="rounded-md border border-zinc-700 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-70"
+                          className="rounded-md border border-zinc-600 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-70"
                         >
                           Eliminar
                         </button>

@@ -30,7 +30,7 @@ export default async function HomePage() {
         <HeroBackground />
 
         <div className="relative z-10 mx-auto max-w-6xl px-4 py-14 text-center sm:px-6 sm:py-20">
-          <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-6xl">PUNTOFITCBA</h1>
+          <h1 className="text-5xl font-extrabold tracking-tight text-amber-300 sm:text-7xl">PUNTOFITCBA</h1>
           <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-zinc-100 sm:text-lg sm:leading-relaxed">
             Todo lo que necesitás para alcanzar tus objetivos. Trabajamos con las principales marcas de
             suplementación deportiva, ofrecemos asesoramiento personalizado y realizamos envíos a todo el país.
@@ -44,7 +44,7 @@ export default async function HomePage() {
             </Link>
             <Link
               href="/productos"
-              className="rounded-lg border border-zinc-700 px-6 py-3 text-sm font-semibold text-zinc-100 transition hover:bg-zinc-800"
+              className="rounded-lg border border-zinc-600 px-6 py-3 text-sm font-semibold text-zinc-100 transition hover:bg-zinc-700"
             >
               Ver catálogo
             </Link>
@@ -70,7 +70,7 @@ export default async function HomePage() {
       ) : null}
 
       {promotions.length > 0 ? (
-        <section className="bg-zinc-900 py-12">
+        <section className="bg-zinc-800 py-12">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="mb-6">
               <h2 className="text-2xl font-bold text-white sm:text-3xl">Promociones activas</h2>
@@ -97,13 +97,13 @@ function BrandCard({ brand }: { brand: Brand }) {
   return (
     <Link
       href={`/productos?marca=${brand.slug}`}
-      className="group flex w-24 flex-shrink-0 flex-col items-center gap-2 rounded-2xl border border-zinc-800 bg-zinc-900 p-4 text-center shadow-sm transition hover:shadow-md sm:w-auto"
+      className="group flex w-24 flex-shrink-0 flex-col items-center gap-2 rounded-2xl border border-zinc-700 bg-zinc-800 p-4 text-center shadow-sm transition hover:shadow-md sm:w-auto"
     >
       <div className="relative h-14 w-14">
         {brand.logo_url ? (
           <Image src={brand.logo_url} alt={brand.name} fill className="object-contain" />
         ) : (
-          <div className="flex h-full w-full items-center justify-center rounded-lg bg-zinc-800 text-xs font-semibold text-zinc-400">
+          <div className="flex h-full w-full items-center justify-center rounded-lg bg-zinc-700 text-xs font-semibold text-zinc-400">
             {brand.name.slice(0, 2).toUpperCase()}
           </div>
         )}
@@ -122,7 +122,7 @@ function PromotionCard({ promotion }: { promotion: ActivePromotion }) {
         : "2x1";
 
   return (
-    <div className="rounded-2xl border border-brand-light bg-zinc-800 p-5">
+    <div className="rounded-2xl border border-brand-light bg-zinc-700 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-lg font-semibold text-white">{promotion.name}</h3>
         <span className="rounded-full bg-brand px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">
@@ -138,9 +138,9 @@ function PromotionCard({ promotion }: { promotion: ActivePromotion }) {
             <Link
               key={`${target.type}-${target.id}`}
               href={`/${target.type === "product" ? "productos" : "combos"}/${target.slug}`}
-              className="group w-36 flex-shrink-0 rounded-xl border border-zinc-700 bg-zinc-900 p-3 transition hover:shadow-md sm:w-40"
+              className="group w-36 flex-shrink-0 rounded-xl border border-zinc-600 bg-zinc-800 p-3 transition hover:shadow-md sm:w-40"
             >
-              <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-zinc-800">
+              <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-zinc-700">
                 {target.imageUrl ? (
                   <Image
                     src={target.imageUrl}

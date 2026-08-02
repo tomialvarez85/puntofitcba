@@ -18,7 +18,7 @@ export default function ImageGallery({ images, alt }: ImageGalleryProps) {
 
   if (images.length === 0) {
     return (
-      <div className="flex aspect-square w-full items-center justify-center rounded-2xl bg-zinc-800 text-sm text-zinc-400">
+      <div className="flex aspect-square w-full items-center justify-center rounded-2xl bg-zinc-700 text-sm text-zinc-400">
         Sin imagen
       </div>
     );
@@ -28,7 +28,7 @@ export default function ImageGallery({ images, alt }: ImageGalleryProps) {
 
   return (
     <div>
-      <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-zinc-800">
+      <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-zinc-700">
         <Image src={selectedImage.url} alt={alt} fill priority className="object-cover" />
       </div>
 

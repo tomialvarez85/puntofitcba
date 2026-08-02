@@ -75,13 +75,13 @@ export default function AddToCartControls({
   if (isOutOfStock) {
     return (
       <div className="space-y-3">
-        <span className="inline-block rounded-lg bg-zinc-800 px-4 py-2 text-sm font-semibold text-zinc-400">
+        <span className="inline-block rounded-lg bg-zinc-700 px-4 py-2 text-sm font-semibold text-zinc-400">
           Sin stock
         </span>
         <button
           type="button"
           disabled
-          className="flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-zinc-800 px-6 py-3 text-sm font-semibold text-zinc-500 sm:w-auto"
+          className="flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-zinc-700 px-6 py-3 text-sm font-semibold text-zinc-500 sm:w-auto"
         >
           <ShoppingCart size={18} />
           Sin stock
@@ -109,10 +109,10 @@ export default function AddToCartControls({
                   aria-pressed={isSelected}
                   className={`rounded-lg border px-4 py-2 text-sm font-medium transition ${
                     flavorOutOfStock
-                      ? "cursor-not-allowed border-zinc-800 text-zinc-600"
+                      ? "cursor-not-allowed border-zinc-700 text-zinc-600"
                       : isSelected
                         ? "border-brand bg-brand/15 text-brand-tint"
-                        : "border-zinc-700 text-zinc-200 hover:bg-zinc-800"
+                        : "border-zinc-600 text-zinc-200 hover:bg-zinc-700"
                   }`}
                 >
                   {flavor.name}
@@ -121,7 +121,7 @@ export default function AddToCartControls({
               );
             })}
           </div>
-          <p className="mt-2 text-xs text-zinc-500">
+          <p className="mt-2 text-xs text-zinc-400">
             {selectedFlavor
               ? `${selectedFlavor.stock} unidades disponibles de ${selectedFlavor.name}.`
               : "Elegí un sabor para poder agregarlo al carrito."}
@@ -131,7 +131,7 @@ export default function AddToCartControls({
 
       <div className="flex items-center gap-3">
         <span className="text-sm font-medium text-zinc-300">Cantidad</span>
-        <div className="flex items-center rounded-lg border border-zinc-700">
+        <div className="flex items-center rounded-lg border border-zinc-600">
           <button
             type="button"
             onClick={decrease}
@@ -159,7 +159,7 @@ export default function AddToCartControls({
         onClick={handleAddToCart}
         disabled={!canAddToCart}
         className={`flex w-full items-center justify-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold text-white transition sm:w-auto ${
-          canAddToCart ? "bg-brand hover:bg-brand-dark" : "cursor-not-allowed bg-zinc-800 text-zinc-500"
+          canAddToCart ? "bg-brand hover:bg-brand-dark" : "cursor-not-allowed bg-zinc-700 text-zinc-500"
         }`}
       >
         {justAdded ? <Check size={18} /> : <ShoppingCart size={18} />}

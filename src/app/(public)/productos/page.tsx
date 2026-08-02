@@ -41,7 +41,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       </Suspense>
 
       {products.length === 0 ? (
-        <div className="mt-10 rounded-2xl border border-dashed border-zinc-700 bg-zinc-900 p-10 text-center text-zinc-400">
+        <div className="mt-10 rounded-2xl border border-dashed border-zinc-600 bg-zinc-800 p-10 text-center text-zinc-400">
           No se encontraron productos con estos filtros.
         </div>
       ) : (

@@ -35,7 +35,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
             key={item.href}
             href={item.href}
             onClick={onNavigate}
-            className="block rounded-lg px-4 py-3 text-sm text-zinc-300 transition hover:bg-zinc-800 hover:text-white"
+            className="block rounded-lg px-4 py-3 text-sm text-zinc-300 transition hover:bg-zinc-700 hover:text-white"
           >
             {item.label}
           </Link>
@@ -64,8 +64,8 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-50">
-      <div className="sticky top-0 z-40 flex items-center justify-between border-b border-zinc-800 bg-zinc-900/80 px-4 py-3 md:hidden">
+    <div className="min-h-screen bg-zinc-900 text-zinc-50">
+      <div className="sticky top-0 z-40 flex items-center justify-between border-b border-zinc-700 bg-zinc-800/80 px-4 py-3 md:hidden">
         <div className="flex items-center gap-2.5">
           <span className="flex-shrink-0 rounded-lg bg-white p-1">
             <Image src="/logo-icon.png" alt="Punto Fit CBA" width={28} height={28} className="h-7 w-7" priority />
@@ -78,14 +78,14 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           onClick={() => setIsMenuOpen(true)}
           aria-label="Abrir menú"
           aria-expanded={isMenuOpen}
-          className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-zinc-300 transition hover:bg-zinc-800"
+          className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-zinc-300 transition hover:bg-zinc-700"
         >
           <Menu size={20} />
         </button>
       </div>
 
       <div className="mx-auto flex max-w-7xl flex-col md:flex-row">
-        <aside className="hidden w-64 flex-shrink-0 border-r border-zinc-800 bg-zinc-900/80 p-6 md:block">
+        <aside className="hidden w-64 flex-shrink-0 border-r border-zinc-700 bg-zinc-800/80 p-6 md:block">
           <SidebarNav />
         </aside>
 
@@ -98,7 +98,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         />
 
         <aside
-          className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[80%] overflow-y-auto border-r border-zinc-800 bg-zinc-900 p-6 shadow-2xl transition-transform duration-300 ease-out md:hidden ${
+          className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[80%] overflow-y-auto border-r border-zinc-700 bg-zinc-800 p-6 shadow-2xl transition-transform duration-300 ease-out md:hidden ${
             isMenuOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
@@ -107,7 +107,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => setIsMenuOpen(false)}
               aria-label="Cerrar menú"
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition hover:bg-zinc-800 hover:text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition hover:bg-zinc-700 hover:text-white"
             >
               <X size={18} />
             </button>

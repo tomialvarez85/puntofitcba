@@ -43,10 +43,10 @@ export default function CategoriesTable({ categories }: CategoriesTableProps) {
         </div>
       ) : null}
 
-      <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/70 shadow-xl">
+      <div className="overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-800/70 shadow-xl">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-zinc-800 text-sm">
-            <thead className="bg-zinc-950/70 text-left text-zinc-400">
+          <table className="min-w-full divide-y divide-zinc-700 text-sm">
+            <thead className="bg-zinc-900/70 text-left text-zinc-400">
               <tr>
                 <th className="px-4 py-3 font-medium">Nombre</th>
                 <th className="px-4 py-3 font-medium">Slug</th>
@@ -54,9 +54,9 @@ export default function CategoriesTable({ categories }: CategoriesTableProps) {
                 <th className="px-4 py-3 font-medium">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-800">
+            <tbody className="divide-y divide-zinc-700">
               {categories.map((category) => (
-                <tr key={category.id} className="hover:bg-zinc-800/70">
+                <tr key={category.id} className="hover:bg-zinc-700/70">
                   <td className="px-4 py-4">
                     <p className="font-medium text-white">{category.name}</p>
                   </td>
@@ -66,7 +66,7 @@ export default function CategoriesTable({ categories }: CategoriesTableProps) {
                     <div className="flex items-center gap-2">
                       <Link
                         href={`/admin/categories/${category.id}/edit`}
-                        className="rounded-md border border-zinc-700 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-800"
+                        className="rounded-md border border-zinc-600 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-700"
                       >
                         Editar
                       </Link>
@@ -74,7 +74,7 @@ export default function CategoriesTable({ categories }: CategoriesTableProps) {
                         type="button"
                         onClick={() => setSelectedCategory(category)}
                         disabled={isPending}
-                        className="rounded-md border border-zinc-700 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-70"
+                        className="rounded-md border border-zinc-600 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-70"
                       >
                         Eliminar
                       </button>

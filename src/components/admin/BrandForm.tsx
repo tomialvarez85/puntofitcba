@@ -96,7 +96,7 @@ export default function BrandForm({ brand, mode = "create" }: BrandFormProps) {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 shadow-xl">
+    <div className="mx-auto max-w-2xl space-y-6 rounded-2xl border border-zinc-700 bg-zinc-800/70 p-6 shadow-xl">
       <div>
         <h1 className="text-2xl font-semibold text-white">{isEditMode ? "Editar marca" : "Nueva marca"}</h1>
         <p className="mt-1 text-sm text-zinc-400">
@@ -113,7 +113,7 @@ export default function BrandForm({ brand, mode = "create" }: BrandFormProps) {
             id="name"
             value={name}
             onChange={(event) => handleNameChange(event.target.value)}
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none"
+            className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none"
             required
           />
           {errors.name ? <p className="mt-1 text-sm text-red-400">{errors.name}</p> : null}
@@ -128,13 +128,13 @@ export default function BrandForm({ brand, mode = "create" }: BrandFormProps) {
               id="slug"
               value={slug}
               onChange={(event) => setSlug(event.target.value)}
-              className="flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none"
+              className="flex-1 rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none"
               required
             />
             <button
               type="button"
               onClick={() => setSlug(slugify(name))}
-              className="rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-300"
+              className="rounded-lg border border-zinc-600 px-3 py-2 text-sm text-zinc-300"
             >
               Generar
             </button>
@@ -151,17 +151,17 @@ export default function BrandForm({ brand, mode = "create" }: BrandFormProps) {
             type="file"
             accept="image/jpeg,image/png,image/webp"
             onChange={handleLogoSelection}
-            className="block w-full rounded-lg border border-dashed border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-300"
+            className="block w-full rounded-lg border border-dashed border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-zinc-300"
           />
 
           {previewUrl ? (
-            <div className="mt-4 w-32 rounded-xl border border-zinc-800 bg-zinc-950/80 p-3">
+            <div className="mt-4 w-32 rounded-xl border border-zinc-700 bg-zinc-900/80 p-3">
               <img src={previewUrl} alt="preview logo" className="h-20 w-full rounded-lg object-contain" />
             </div>
           ) : null}
 
           {isEditMode && !previewUrl && brand?.logo_url ? (
-            <div className="mt-4 w-32 rounded-xl border border-zinc-800 bg-zinc-950/80 p-3">
+            <div className="mt-4 w-32 rounded-xl border border-zinc-700 bg-zinc-900/80 p-3">
               <img src={brand.logo_url} alt="logo actual" className="h-20 w-full rounded-lg object-contain" />
             </div>
           ) : null}

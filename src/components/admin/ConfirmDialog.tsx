@@ -44,7 +44,7 @@ export default function ConfirmDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
-      <div className="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-900 p-6 shadow-2xl">
+      <div className="w-full max-w-md rounded-2xl border border-zinc-700 bg-zinc-800 p-6 shadow-2xl">
         <h2 className="text-lg font-semibold text-white">{title}</h2>
         <p className="mt-2 text-sm text-zinc-400">{description}</p>
 
@@ -52,7 +52,7 @@ export default function ConfirmDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg border border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-200 transition hover:bg-zinc-800"
+            className="rounded-lg border border-zinc-600 px-4 py-2 text-sm font-medium text-zinc-200 transition hover:bg-zinc-700"
           >
             {cancelLabel}
           </button>

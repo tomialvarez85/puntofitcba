@@ -7,7 +7,7 @@ export default async function AdminCombosPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 shadow-xl sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 rounded-2xl border border-zinc-700 bg-zinc-800/70 p-6 shadow-xl sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold text-white">Combos</h1>
           <p className="mt-1 text-sm text-zinc-400">
@@ -24,7 +24,7 @@ export default async function AdminCombosPage() {
       </div>
 
       {combos.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-zinc-700 bg-zinc-900/50 p-10 text-center text-zinc-400">
+        <div className="rounded-2xl border border-dashed border-zinc-600 bg-zinc-800/50 p-10 text-center text-zinc-400">
           Aún no hay combos cargados. Creá el primero para comenzar.
         </div>
       ) : (

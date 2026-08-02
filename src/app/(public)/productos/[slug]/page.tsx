@@ -114,9 +114,9 @@ function RelatedProductCard({ product }: { product: Product }) {
   return (
     <Link
       href={`/productos/${product.slug}`}
-      className="group block overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900 shadow-sm transition hover:shadow-lg"
+      className="group block overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-800 shadow-sm transition hover:shadow-lg"
     >
-      <div className="relative aspect-square w-full overflow-hidden bg-zinc-800">
+      <div className="relative aspect-square w-full overflow-hidden bg-zinc-700">
         {primaryImage ? (
           <Image
             src={primaryImage.url}

@@ -20,9 +20,9 @@ export default function ComboCard({ combo, showComboBadge = false }: ComboCardPr
   const hasDiscount = combo.hasDiscount ?? false;
 
   return (
-    <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900 shadow-sm transition hover:shadow-lg">
+    <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-800 shadow-sm transition hover:shadow-lg">
       <Link href={`/combos/${combo.slug}`} className="flex flex-1 flex-col">
-        <div className="relative aspect-[4/3] w-full overflow-hidden bg-zinc-800">
+        <div className="relative aspect-[4/3] w-full overflow-hidden bg-zinc-700">
           {combo.image_url ? (
             <Image
               src={combo.image_url}
