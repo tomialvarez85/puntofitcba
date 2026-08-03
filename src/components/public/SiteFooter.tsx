@@ -1,6 +1,6 @@
 export default function SiteFooter() {
   return (
-    <footer className="border-t border-zinc-700 bg-zinc-900 text-zinc-400">
+    <footer className="border-t border-zinc-700 bg-navy text-zinc-400">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3 sm:px-6">
         <div>
           <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-white">Contacto</h3>

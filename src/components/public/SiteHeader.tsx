@@ -43,7 +43,7 @@ export default function SiteHeader({ categories }: SiteHeaderProps) {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-700 bg-zinc-900 text-zinc-100">
+    <header className="sticky top-0 z-40 border-b border-zinc-700 bg-navy text-zinc-100">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-3 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5 leading-none">
           <Image src="/logo-icon.png" alt="Punto Fit CBA" width={40} height={40} className="h-10 w-10" priority />
