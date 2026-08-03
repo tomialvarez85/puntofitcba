@@ -3,6 +3,7 @@ import Link from "next/link";
 import FeaturedCombosSection from "@/components/public/FeaturedCombosSection";
 import FeaturedProductsSection from "@/components/public/FeaturedProductsSection";
 import HeroBackground from "@/components/public/HeroBackground";
+import LocationSection from "@/components/public/LocationSection";
 import TestimonialsSection from "@/components/public/TestimonialsSection";
 import {
   getActivePromotions,
@@ -91,6 +92,8 @@ export default async function HomePage() {
       <FeaturedProductsSection products={products} />
 
       <TestimonialsSection testimonials={testimonials} />
+
+      <LocationSection />
     </div>
   );
 }
