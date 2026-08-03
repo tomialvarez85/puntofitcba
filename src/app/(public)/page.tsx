@@ -55,22 +55,24 @@ export default async function HomePage() {
       <FeaturedCombosSection combos={combos} />
 
       {brands.length > 0 ? (
-        <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-          <div className="mb-6">
-            <h2 className="text-2xl font-bold text-white sm:text-3xl">Comprá por marca</h2>
-            <p className="mt-1 text-sm text-zinc-400">Encontrá tu marca favorita.</p>
-          </div>
+        <section className="bg-navy-light py-12">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="mb-6">
+              <h2 className="text-2xl font-bold text-white sm:text-3xl">Comprá por marca</h2>
+              <p className="mt-1 text-sm text-zinc-400">Encontrá tu marca favorita.</p>
+            </div>
 
-          <div className="flex gap-4 overflow-x-auto pb-2 sm:grid sm:grid-cols-4 sm:gap-6 sm:overflow-visible lg:grid-cols-6">
-            {brands.map((brand) => (
-              <BrandCard key={brand.id} brand={brand} />
-            ))}
+            <div className="flex gap-4 overflow-x-auto pb-2 sm:grid sm:grid-cols-4 sm:gap-6 sm:overflow-visible lg:grid-cols-6">
+              {brands.map((brand) => (
+                <BrandCard key={brand.id} brand={brand} />
+              ))}
+            </div>
           </div>
         </section>
       ) : null}
 
       {promotions.length > 0 ? (
-        <section className="bg-zinc-800 py-12">
+        <section className="bg-navy py-12">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="mb-6">
               <h2 className="text-2xl font-bold text-white sm:text-3xl">Promociones activas</h2>
