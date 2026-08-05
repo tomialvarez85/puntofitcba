@@ -2,8 +2,10 @@
 
 import { useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
 import { createProduct, updateProduct } from "@/lib/actions/products";
 import { formatPrice } from "@/lib/utils/format";
+import { compressImage } from "@/lib/utils/image-compression";
 import { slugify } from "@/lib/utils/slug";
 import { formatFileSizeMB, isImageTooLarge, MAX_IMAGE_SIZE_MB } from "@/lib/utils/validate-image";
 import type { Brand, Category, Product, ProductImage } from "@/types/database";
@@ -54,6 +56,7 @@ export default function ProductForm({ initialCategories, initialBrands, product,
   const [errors, setErrors] = useState(initialErrors);
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [isCompressing, setIsCompressing] = useState(false);
 
   const handleNameChange = (value: string) => {
     setName(value);
@@ -63,26 +66,41 @@ export default function ProductForm({ initialCategories, initialBrands, product,
     }
   };
 
-  const handleImageSelection = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleImageSelection = async (event: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files ?? []);
     const validFiles = files.filter((file) => ["image/jpeg", "image/png", "image/webp"].includes(file.type));
-    const oversizedFiles = validFiles.filter(isImageTooLarge);
-    const acceptedFiles = validFiles.filter((file) => !isImageTooLarge(file));
 
-    if (oversizedFiles.length > 0) {
-      const names = oversizedFiles.map((file) => `${file.name} (${formatFileSizeMB(file.size)}MB)`).join(", ");
-      setMessage(
-        `${oversizedFiles.length === 1 ? "Esta imagen pesa" : "Estas imágenes pesan"} demasiado: ${names}. Probá con archivos de hasta ${MAX_IMAGE_SIZE_MB}MB.`,
-      );
-    } else {
-      setMessage("");
+    if (validFiles.length === 0) {
+      setNewImages([]);
+      setNewPreviews([]);
+      return;
     }
 
-    setNewImages(acceptedFiles);
-    setNewPreviews(acceptedFiles.map((file) => URL.createObjectURL(file)));
+    setMessage("");
+    setIsCompressing(true);
 
-    if (acceptedFiles.length > 0 && !primaryImageId) {
-      setPrimaryImageId(`new:0`);
+    try {
+      const compressedFiles = await Promise.all(validFiles.map((file) => compressImage(file)));
+      const oversizedFiles = compressedFiles.filter(isImageTooLarge);
+      const acceptedFiles = compressedFiles.filter((file) => !isImageTooLarge(file));
+
+      if (oversizedFiles.length > 0) {
+        const names = oversizedFiles.map((file) => `${file.name} (${formatFileSizeMB(file.size)}MB)`).join(", ");
+        setMessage(
+          `${oversizedFiles.length === 1 ? "Esta imagen pesa" : "Estas imágenes pesan"} demasiado: ${names}. Probá con archivos de hasta ${MAX_IMAGE_SIZE_MB}MB.`,
+        );
+      }
+
+      setNewImages(acceptedFiles);
+      setNewPreviews(acceptedFiles.map((file) => URL.createObjectURL(file)));
+
+      if (acceptedFiles.length > 0 && !primaryImageId) {
+        setPrimaryImageId(`new:0`);
+      }
+    } catch {
+      setMessage("No se pudieron procesar las imágenes. Probá con otros archivos.");
+    } finally {
+      setIsCompressing(false);
     }
   };
 
@@ -440,9 +458,17 @@ export default function ProductForm({ initialCategories, initialBrands, product,
             type="file"
             accept="image/jpeg,image/png,image/webp"
             multiple
+            disabled={isCompressing}
             onChange={handleImageSelection}
-            className="block w-full rounded-lg border border-dashed border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-zinc-300"
+            className="block w-full rounded-lg border border-dashed border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-zinc-300 disabled:cursor-not-allowed disabled:opacity-60"
           />
+
+          {isCompressing ? (
+            <p className="mt-2 flex items-center gap-2 text-sm text-zinc-400">
+              <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+              Comprimiendo imagen...
+            </p>
+          ) : null}
 
           {newPreviews.length > 0 ? (
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -475,7 +501,7 @@ export default function ProductForm({ initialCategories, initialBrands, product,
           </p>
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || isCompressing}
             className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-70"
           >
             {submitting ? "Guardando..." : isEditMode ? "Actualizar producto" : "Guardar producto"}

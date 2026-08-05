@@ -2,7 +2,9 @@
 
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
 import { createBrand, updateBrand } from "@/lib/actions/brands";
+import { compressImage } from "@/lib/utils/image-compression";
 import { slugify } from "@/lib/utils/slug";
 import { formatFileSizeMB, isImageTooLarge, MAX_IMAGE_SIZE_MB } from "@/lib/utils/validate-image";
 import type { Brand } from "@/types/database";
@@ -28,6 +30,7 @@ export default function BrandForm({ brand, mode = "create" }: BrandFormProps) {
   const [errors, setErrors] = useState(initialErrors);
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [isCompressing, setIsCompressing] = useState(false);
 
   const handleNameChange = (value: string) => {
     setName(value);
@@ -37,24 +40,35 @@ export default function BrandForm({ brand, mode = "create" }: BrandFormProps) {
     }
   };
 
-  const handleLogoSelection = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleLogoSelection = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
 
     if (!file) {
       return;
     }
 
-    if (isImageTooLarge(file)) {
-      setMessage(
-        `El logo pesa ${formatFileSizeMB(file.size)}MB, es demasiado. Probá con uno de hasta ${MAX_IMAGE_SIZE_MB}MB.`,
-      );
-      event.target.value = "";
-      return;
-    }
-
     setMessage("");
-    setLogoFile(file);
-    setPreviewUrl(URL.createObjectURL(file));
+    setIsCompressing(true);
+
+    try {
+      const compressed = await compressImage(file);
+
+      if (isImageTooLarge(compressed)) {
+        setMessage(
+          `El logo pesa ${formatFileSizeMB(compressed.size)}MB, es demasiado. Probá con uno de hasta ${MAX_IMAGE_SIZE_MB}MB.`,
+        );
+        event.target.value = "";
+        return;
+      }
+
+      setLogoFile(compressed);
+      setPreviewUrl(URL.createObjectURL(compressed));
+    } catch {
+      setMessage("No se pudo procesar el logo. Probá con otro archivo.");
+      event.target.value = "";
+    } finally {
+      setIsCompressing(false);
+    }
   };
 
   const validate = () => {
@@ -160,9 +174,17 @@ export default function BrandForm({ brand, mode = "create" }: BrandFormProps) {
             id="logo"
             type="file"
             accept="image/jpeg,image/png,image/webp"
+            disabled={isCompressing}
             onChange={handleLogoSelection}
-            className="block w-full rounded-lg border border-dashed border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-zinc-300"
+            className="block w-full rounded-lg border border-dashed border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-zinc-300 disabled:cursor-not-allowed disabled:opacity-60"
           />
+
+          {isCompressing ? (
+            <p className="mt-2 flex items-center gap-2 text-sm text-zinc-400">
+              <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+              Comprimiendo imagen...
+            </p>
+          ) : null}
 
           {previewUrl ? (
             <div className="mt-4 w-32 rounded-xl border border-zinc-700 bg-zinc-900/80 p-3">
@@ -182,7 +204,7 @@ export default function BrandForm({ brand, mode = "create" }: BrandFormProps) {
         <div className="flex items-center justify-end">
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || isCompressing}
             className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-70"
           >
             {submitting ? "Guardando..." : isEditMode ? "Actualizar marca" : "Guardar marca"}

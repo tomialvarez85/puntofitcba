@@ -2,7 +2,9 @@
 
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
 import { createTestimonial, updateTestimonial } from "@/lib/actions/testimonials";
+import { compressImage } from "@/lib/utils/image-compression";
 import { formatFileSizeMB, isImageTooLarge, MAX_IMAGE_SIZE_MB } from "@/lib/utils/validate-image";
 import type { Testimonial } from "@/types/database";
 
@@ -28,25 +30,37 @@ export default function TestimonialForm({ testimonial, mode = "create" }: Testim
   const [errors, setErrors] = useState(initialErrors);
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [isCompressing, setIsCompressing] = useState(false);
 
-  const handlePhotoSelection = (event: ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoSelection = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
 
     if (!file) {
       return;
     }
 
-    if (isImageTooLarge(file)) {
-      setMessage(
-        `La foto pesa ${formatFileSizeMB(file.size)}MB, es demasiado. Probá con una de hasta ${MAX_IMAGE_SIZE_MB}MB.`,
-      );
-      event.target.value = "";
-      return;
-    }
-
     setMessage("");
-    setPhotoFile(file);
-    setPreviewUrl(URL.createObjectURL(file));
+    setIsCompressing(true);
+
+    try {
+      const compressed = await compressImage(file);
+
+      if (isImageTooLarge(compressed)) {
+        setMessage(
+          `La foto pesa ${formatFileSizeMB(compressed.size)}MB, es demasiado. Probá con una de hasta ${MAX_IMAGE_SIZE_MB}MB.`,
+        );
+        event.target.value = "";
+        return;
+      }
+
+      setPhotoFile(compressed);
+      setPreviewUrl(URL.createObjectURL(compressed));
+    } catch {
+      setMessage("No se pudo procesar la foto. Probá con otro archivo.");
+      event.target.value = "";
+    } finally {
+      setIsCompressing(false);
+    }
   };
 
   const validate = () => {
@@ -161,9 +175,17 @@ export default function TestimonialForm({ testimonial, mode = "create" }: Testim
             id="photo"
             type="file"
             accept="image/jpeg,image/png,image/webp"
+            disabled={isCompressing}
             onChange={handlePhotoSelection}
-            className="block w-full rounded-lg border border-dashed border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-zinc-300"
+            className="block w-full rounded-lg border border-dashed border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-zinc-300 disabled:cursor-not-allowed disabled:opacity-60"
           />
+
+          {isCompressing ? (
+            <p className="mt-2 flex items-center gap-2 text-sm text-zinc-400">
+              <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+              Comprimiendo imagen...
+            </p>
+          ) : null}
 
           {previewUrl ? (
             <div className="mt-4">
@@ -185,7 +207,7 @@ export default function TestimonialForm({ testimonial, mode = "create" }: Testim
         <div className="flex items-center justify-end">
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || isCompressing}
             className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-70"
           >
             {submitting ? "Guardando..." : isEditMode ? "Actualizar testimonio" : "Guardar testimonio"}
