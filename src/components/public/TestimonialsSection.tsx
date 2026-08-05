@@ -15,7 +15,7 @@ export default function TestimonialsSection({ testimonials }: TestimonialsSectio
   }
 
   return (
-    <section className="bg-navy py-12">
+    <section className="bg-background py-12">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-6">
           <h2 className="text-2xl font-bold text-white sm:text-3xl">Qué dicen de nosotros</h2>

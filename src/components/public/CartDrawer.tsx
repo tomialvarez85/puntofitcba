@@ -16,7 +16,7 @@ export default function CartDrawer() {
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/50" onClick={closeCart}>
       <div
-        className="flex h-full w-full max-w-sm flex-col bg-zinc-800 shadow-2xl"
+        className="flex h-full w-full max-w-sm flex-col bg-surface shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-zinc-700 px-5 py-4">
@@ -33,7 +33,7 @@ export default function CartDrawer() {
             <Link
               href="/productos"
               onClick={closeCart}
-              className="mt-2 rounded-lg bg-brand px-5 py-2 text-sm font-semibold text-white transition hover:bg-brand-dark"
+              className="mt-2 rounded-lg bg-accent px-5 py-2 text-sm font-semibold text-black transition hover:bg-accent-dark"
             >
               Ver catálogo
             </Link>
@@ -65,7 +65,7 @@ export default function CartDrawer() {
                         {item.flavorName ? ` - ${item.flavorName}` : ""}
                       </p>
                       {comboFlavorsLabel ? <p className="text-xs text-zinc-400">{comboFlavorsLabel}</p> : null}
-                      <p className="text-sm font-semibold text-brand-tint">{formatPrice(item.unitPrice)}</p>
+                      <p className="text-sm font-semibold text-accent">{formatPrice(item.unitPrice)}</p>
 
                       <div className="mt-1 flex items-center justify-between">
                         <div className="flex items-center rounded-lg border border-zinc-600">
@@ -117,7 +117,7 @@ export default function CartDrawer() {
               <Link
                 href="/carrito"
                 onClick={closeCart}
-                className="flex w-full items-center justify-center rounded-lg bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-dark"
+                className="flex w-full items-center justify-center rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-black transition hover:bg-accent-dark"
               >
                 Finalizar pedido
               </Link>

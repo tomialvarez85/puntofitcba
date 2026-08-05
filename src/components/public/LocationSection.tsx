@@ -11,7 +11,7 @@ export default function LocationSection() {
   const mapEmbedSrc = `https://www.google.com/maps?q=${MAP_QUERY}&output=embed`;
 
   return (
-    <section className="bg-navy-light py-12 sm:py-16">
+    <section className="bg-background py-12 sm:py-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-12">
           <div>
@@ -21,7 +21,7 @@ export default function LocationSection() {
             </p>
 
             <h2 className="mt-4 text-3xl font-bold leading-tight text-white sm:text-4xl">
-              Estamos en el centro de <span className="text-brand-tint">Córdoba.</span>
+              Estamos en el centro de <span className="text-accent">Córdoba.</span>
             </h2>
 
             <p className="mt-4 max-w-md text-sm leading-relaxed text-zinc-300 sm:text-base">

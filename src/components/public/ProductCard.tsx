@@ -21,7 +21,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   const hasFlavors = (product.flavors?.length ?? 0) > 0;
 
   return (
-    <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-800 shadow-sm transition hover:shadow-lg">
+    <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-700 bg-surface shadow-sm transition hover:shadow-lg">
       <Link href={`/productos/${product.slug}`} className="flex flex-1 flex-col">
         <div className="relative aspect-square w-full overflow-hidden bg-zinc-700">
           {primaryImage ? (
@@ -36,7 +36,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           )}
 
           {hasDiscount ? (
-            <span className="absolute left-3 top-3 rounded-full bg-red-600 px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">
+            <span className="absolute left-3 top-3 rounded-full bg-accent px-3 py-1 text-xs font-bold uppercase tracking-wide text-black">
               Oferta
             </span>
           ) : null}
@@ -52,10 +52,10 @@ export default function ProductCard({ product }: ProductCardProps) {
             {hasDiscount ? (
               <>
                 <span className="text-xs text-zinc-400 line-through">{formatPrice(originalPrice)}</span>
-                <span className="text-lg font-bold text-brand-tint">{formatPrice(discountedPrice)}</span>
+                <span className="text-lg font-bold text-accent">{formatPrice(discountedPrice)}</span>
               </>
             ) : (
-              <span className="text-lg font-bold text-brand-tint">{formatPrice(originalPrice)}</span>
+              <span className="text-lg font-bold text-accent">{formatPrice(originalPrice)}</span>
             )}
           </div>
         </div>

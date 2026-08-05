@@ -46,7 +46,7 @@ export default function AddToCartButton({
     return (
       <Link
         href={detailPath}
-        className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand-dark sm:text-sm"
+        className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-xs font-semibold text-black transition hover:bg-accent-dark sm:text-sm"
       >
         <ShoppingCart size={16} />
         Elegir sabor
@@ -70,7 +70,7 @@ export default function AddToCartButton({
     <button
       type="button"
       onClick={handleAddToCart}
-      className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand-dark sm:text-sm"
+      className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-xs font-semibold text-black transition hover:bg-accent-dark sm:text-sm"
     >
       {justAdded ? <Check size={16} /> : <ShoppingCart size={16} />}
       {justAdded ? "¡Agregado!" : "Agregar al carrito"}

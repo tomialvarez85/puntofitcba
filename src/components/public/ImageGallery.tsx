@@ -40,7 +40,7 @@ export default function ImageGallery({ images, alt }: ImageGalleryProps) {
               type="button"
               onClick={() => setSelectedIndex(index)}
               className={`relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg border-2 transition ${
-                index === selectedIndex ? "border-brand-tint" : "border-transparent"
+                index === selectedIndex ? "border-accent" : "border-transparent"
               }`}
             >
               <Image src={image.url} alt={`${alt} miniatura ${index + 1}`} fill className="object-cover" />

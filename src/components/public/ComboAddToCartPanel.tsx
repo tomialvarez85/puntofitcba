@@ -115,7 +115,7 @@ export default function ComboAddToCartPanel({
   return (
     <div className="space-y-4">
       {items.length > 0 ? (
-        <div className="rounded-2xl border border-zinc-700 bg-zinc-800 p-4">
+        <div className="rounded-2xl border border-zinc-700 bg-surface p-4">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">Incluye</h2>
           <ul className="mt-3 space-y-4 text-sm text-zinc-300">
             {items.map((item) => {
@@ -146,7 +146,7 @@ export default function ComboAddToCartPanel({
                                 flavorOutOfStock
                                   ? "cursor-not-allowed border-zinc-700 text-zinc-600"
                                   : isSelected
-                                    ? "border-brand bg-brand/15 text-brand-tint"
+                                    ? "border-accent bg-accent/15 text-accent"
                                     : "border-zinc-600 text-zinc-200 hover:bg-zinc-700"
                               }`}
                             >
@@ -199,8 +199,8 @@ export default function ComboAddToCartPanel({
         type="button"
         onClick={handleAddToCart}
         disabled={!canAddToCart}
-        className={`flex w-full items-center justify-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold text-white transition sm:w-auto ${
-          canAddToCart ? "bg-brand hover:bg-brand-dark" : "cursor-not-allowed bg-zinc-700 text-zinc-500"
+        className={`flex w-full items-center justify-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold transition sm:w-auto ${
+          canAddToCart ? "bg-accent text-black hover:bg-accent-dark" : "cursor-not-allowed bg-zinc-700 text-zinc-500"
         }`}
       >
         {justAdded ? <Check size={18} /> : <ShoppingCart size={18} />}

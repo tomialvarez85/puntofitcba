@@ -60,7 +60,7 @@ export default async function HomePage() {
       <FeaturedCombosSection combos={combos} />
 
       {brands.length > 0 ? (
-        <section className="bg-navy-light py-12">
+        <section className="bg-background py-12">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="mb-6">
               <h2 className="text-2xl font-bold text-white sm:text-3xl">Comprá por marca</h2>

@@ -30,7 +30,7 @@ export default function PromotionsSortSelect() {
     <select
       value={activeSort}
       onChange={(event) => handleChange(event.target.value)}
-      className="rounded-lg border border-zinc-600 bg-zinc-800 px-3 py-2 text-sm text-zinc-300 outline-none"
+      className="rounded-lg border border-zinc-600 bg-surface px-3 py-2 text-sm text-zinc-300 outline-none"
     >
       {SORT_OPTIONS.map((option) => (
         <option key={option.value} value={option.value}>

@@ -49,7 +49,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
 
         <div>
           {product.category ? (
-            <p className="text-xs font-semibold uppercase tracking-wide text-brand-tint">{product.category.name}</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-accent">{product.category.name}</p>
           ) : null}
 
           <h1 className="mt-1 text-2xl font-bold text-white sm:text-3xl">{product.name}</h1>
@@ -58,13 +58,13 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
             {product.hasDiscount ? (
               <>
                 <span className="text-base text-zinc-400 line-through">{formatPrice(product.originalPrice)}</span>
-                <span className="text-3xl font-bold text-brand-tint">{formatPrice(product.discountedPrice)}</span>
-                <span className="rounded-full bg-red-600 px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">
+                <span className="text-3xl font-bold text-accent">{formatPrice(product.discountedPrice)}</span>
+                <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold uppercase tracking-wide text-black">
                   Oferta
                 </span>
               </>
             ) : (
-              <span className="text-3xl font-bold text-brand-tint">{formatPrice(product.originalPrice)}</span>
+              <span className="text-3xl font-bold text-accent">{formatPrice(product.originalPrice)}</span>
             )}
           </div>
 
@@ -114,7 +114,7 @@ function RelatedProductCard({ product }: { product: Product }) {
   return (
     <Link
       href={`/productos/${product.slug}`}
-      className="group block overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-800 shadow-sm transition hover:shadow-lg"
+      className="group block overflow-hidden rounded-2xl border border-zinc-700 bg-surface shadow-sm transition hover:shadow-lg"
     >
       <div className="relative aspect-square w-full overflow-hidden bg-zinc-700">
         {primaryImage ? (
@@ -131,7 +131,7 @@ function RelatedProductCard({ product }: { product: Product }) {
 
       <div className="p-3 sm:p-4">
         <h3 className="line-clamp-2 text-sm font-medium text-white sm:text-base">{product.name}</h3>
-        <p className="mt-2 text-lg font-bold text-brand-tint">{formatPrice(Number(product.price))}</p>
+        <p className="mt-2 text-lg font-bold text-accent">{formatPrice(Number(product.price))}</p>
       </div>
     </Link>
   );

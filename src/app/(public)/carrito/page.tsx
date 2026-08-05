@@ -27,14 +27,14 @@ export default function CartPage() {
   if (hasSubmitted) {
     return (
       <div className="mx-auto flex max-w-xl flex-col items-center px-4 py-16 text-center sm:px-6">
-        <ShoppingBag size={48} className="text-brand-tint" />
+        <ShoppingBag size={48} className="text-accent" />
         <h1 className="mt-4 text-2xl font-bold text-white">¡Listo! Te llevamos a WhatsApp</h1>
         <p className="mt-2 text-sm text-zinc-400">
           Confirmá el envío del mensaje para cerrar tu pedido con Punto Fit CBA.
         </p>
         <Link
           href="/productos"
-          className="mt-6 rounded-lg bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-dark"
+          className="mt-6 rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-black transition hover:bg-accent-dark"
         >
           Seguir comprando
         </Link>
@@ -105,7 +105,7 @@ export default function CartPage() {
             return (
               <div
                 key={`${item.type}-${item.id}-${item.flavorId ?? "default"}-${comboFlavorsLabel}`}
-                className="flex gap-4 rounded-2xl border border-zinc-700 bg-zinc-800 p-4"
+                className="flex gap-4 rounded-2xl border border-zinc-700 bg-surface p-4"
               >
                 <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg bg-zinc-700">
                   {item.imageUrl ? (
@@ -122,7 +122,7 @@ export default function CartPage() {
                       {item.flavorName ? ` - ${item.flavorName}` : ""}
                     </p>
                     {comboFlavorsLabel ? <p className="mt-0.5 text-xs text-zinc-400">{comboFlavorsLabel}</p> : null}
-                    <p className="mt-1 text-sm font-semibold text-brand-tint">{formatPrice(item.unitPrice)} c/u</p>
+                    <p className="mt-1 text-sm font-semibold text-accent">{formatPrice(item.unitPrice)} c/u</p>
                   </div>
 
                   <div className="mt-2 flex items-center justify-between">
@@ -172,7 +172,7 @@ export default function CartPage() {
           })}
         </div>
 
-        <div className="h-fit rounded-2xl border border-zinc-700 bg-zinc-800 p-5 lg:sticky lg:top-24">
+        <div className="h-fit rounded-2xl border border-zinc-700 bg-surface p-5 lg:sticky lg:top-24">
           <div className="flex items-center justify-between text-base font-semibold text-white">
             <span>Total</span>
             <span>{formatPrice(totalPrice)}</span>
@@ -188,7 +188,7 @@ export default function CartPage() {
                 value={customerName}
                 onChange={(event) => setCustomerName(event.target.value)}
                 placeholder="Tu nombre"
-                className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none placeholder:text-zinc-400 focus:border-brand-tint"
+                className="w-full rounded-lg border border-zinc-600 bg-background px-3 py-2 text-sm text-white outline-none placeholder:text-zinc-400 focus:border-accent"
               />
               {nameError ? <p className="mt-1 text-xs text-red-500">{nameError}</p> : null}
             </div>
@@ -202,7 +202,7 @@ export default function CartPage() {
                 value={customerPhone}
                 onChange={(event) => setCustomerPhone(event.target.value)}
                 placeholder="Ej: 351 000-0000"
-                className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none placeholder:text-zinc-400 focus:border-brand-tint"
+                className="w-full rounded-lg border border-zinc-600 bg-background px-3 py-2 text-sm text-white outline-none placeholder:text-zinc-400 focus:border-accent"
               />
             </div>
 
@@ -216,7 +216,7 @@ export default function CartPage() {
                 onChange={(event) => setNotes(event.target.value)}
                 rows={3}
                 placeholder="Ej: sin sabor a chocolate, entregar después de las 18hs"
-                className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none placeholder:text-zinc-400 focus:border-brand-tint"
+                className="w-full rounded-lg border border-zinc-600 bg-background px-3 py-2 text-sm text-white outline-none placeholder:text-zinc-400 focus:border-accent"
               />
             </div>
           </div>
@@ -224,7 +224,7 @@ export default function CartPage() {
           <button
             type="button"
             onClick={handleConfirm}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-dark"
+            className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-black transition hover:bg-accent-dark"
           >
             Confirmar pedido por WhatsApp
           </button>

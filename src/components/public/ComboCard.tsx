@@ -20,7 +20,7 @@ export default function ComboCard({ combo, showComboBadge = false }: ComboCardPr
   const hasDiscount = combo.hasDiscount ?? false;
 
   return (
-    <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-800 shadow-sm transition hover:shadow-lg">
+    <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-700 bg-surface shadow-sm transition hover:shadow-lg">
       <Link href={`/combos/${combo.slug}`} className="flex flex-1 flex-col">
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-zinc-700">
           {combo.image_url ? (
@@ -35,11 +35,11 @@ export default function ComboCard({ combo, showComboBadge = false }: ComboCardPr
           )}
 
           {hasDiscount ? (
-            <span className="absolute left-3 top-3 rounded-full bg-red-600 px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">
+            <span className="absolute left-3 top-3 rounded-full bg-accent px-3 py-1 text-xs font-bold uppercase tracking-wide text-black">
               Oferta
             </span>
           ) : showComboBadge ? (
-            <span className="absolute left-3 top-3 rounded-full bg-brand px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white">
+            <span className="absolute left-3 top-3 rounded-full bg-accent px-3 py-1 text-xs font-semibold uppercase tracking-wide text-black">
               Combo
             </span>
           ) : null}
@@ -64,10 +64,10 @@ export default function ComboCard({ combo, showComboBadge = false }: ComboCardPr
             {hasDiscount ? (
               <>
                 <span className="text-sm text-zinc-400 line-through">{formatPrice(originalPrice)}</span>
-                <span className="text-2xl font-bold text-brand-tint">{formatPrice(discountedPrice)}</span>
+                <span className="text-2xl font-bold text-accent">{formatPrice(discountedPrice)}</span>
               </>
             ) : (
-              <span className="text-2xl font-bold text-brand-tint">{formatPrice(originalPrice)}</span>
+              <span className="text-2xl font-bold text-accent">{formatPrice(originalPrice)}</span>
             )}
           </div>
         </div>

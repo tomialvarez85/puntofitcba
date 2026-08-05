@@ -53,6 +53,32 @@ function sanitizeSearchTerm(term: string) {
   return term.replace(/[%,()]/g, " ").trim();
 }
 
+const ACCENT_CLASSES: Record<string, string> = {
+  a: "[aàáâãä]",
+  e: "[eèéêë]",
+  i: "[iìíîï]",
+  o: "[oòóôõö]",
+  u: "[uùúûü]",
+  n: "[nñ]",
+  c: "[cç]",
+};
+
+const REGEX_SPECIAL_CHARS = /[.*+?^${}()|[\]\\]/;
+const DIACRITICS_REGEX = new RegExp(`[${String.fromCharCode(0x0300)}-${String.fromCharCode(0x036f)}]`, "g");
+
+// Arma un patrón regex (para usar con el operador PostgREST "imatch", ~* case
+// insensitive) donde cada vocal / ñ / ç del término buscado matchea también
+// sus variantes acentuadas, para que tanto "proteina" como "proteína"
+// encuentren "Proteína" (o "Proteina") en la base.
+function buildAccentInsensitivePattern(term: string): string {
+  const normalized = term.toLowerCase().normalize("NFD").replace(DIACRITICS_REGEX, "");
+
+  return normalized
+    .split("")
+    .map((char) => ACCENT_CLASSES[char] ?? (REGEX_SPECIAL_CHARS.test(char) ? `\\${char}` : char))
+    .join("");
+}
+
 function comboRequiresFlavorSelection(items: ComboWithItems["items"] = []): boolean {
   return items.some(
     (item) => item.allow_flavor_selection && (item.product?.flavors ?? []).some((flavor) => flavor.active),
@@ -206,7 +232,8 @@ export async function getCatalogProducts(filters: CatalogProductFilters = {}): P
   const cleanSearchTerm = searchTerm ? sanitizeSearchTerm(searchTerm) : "";
 
   if (cleanSearchTerm) {
-    query = query.or(`name.ilike.%${cleanSearchTerm}%,description.ilike.%${cleanSearchTerm}%`);
+    const pattern = buildAccentInsensitivePattern(cleanSearchTerm);
+    query = query.or(`name.imatch.${pattern},description.imatch.${pattern}`);
   }
 
   if (sortBy === "price_asc") {
@@ -286,7 +313,8 @@ export async function getCatalogCombos(filters: CatalogComboFilters = {}): Promi
   const cleanSearchTerm = searchTerm ? sanitizeSearchTerm(searchTerm) : "";
 
   if (cleanSearchTerm) {
-    query = query.or(`name.ilike.%${cleanSearchTerm}%,description.ilike.%${cleanSearchTerm}%`);
+    const pattern = buildAccentInsensitivePattern(cleanSearchTerm);
+    query = query.or(`name.imatch.${pattern},description.imatch.${pattern}`);
   }
 
   if (sortBy === "price_asc") {

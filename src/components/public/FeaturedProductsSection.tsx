@@ -21,7 +21,7 @@ export default function FeaturedProductsSection({ products }: FeaturedProductsSe
   }
 
   return (
-    <section className="bg-navy-light py-12">
+    <section className="bg-background py-12">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-6 flex items-end justify-between">
           <div>

@@ -47,20 +47,20 @@ export default async function ComboDetailPage({ params }: ComboDetailPageProps) 
         <ImageGallery images={images} alt={combo.name} />
 
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-brand-tint">Combo</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-accent">Combo</p>
           <h1 className="mt-1 text-2xl font-bold text-white sm:text-3xl">{combo.name}</h1>
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
             {combo.hasDiscount ? (
               <>
                 <span className="text-base text-zinc-400 line-through">{formatPrice(combo.originalPrice)}</span>
-                <span className="text-3xl font-bold text-brand-tint">{formatPrice(combo.discountedPrice)}</span>
-                <span className="rounded-full bg-red-600 px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">
+                <span className="text-3xl font-bold text-accent">{formatPrice(combo.discountedPrice)}</span>
+                <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold uppercase tracking-wide text-black">
                   Oferta
                 </span>
               </>
             ) : (
-              <span className="text-3xl font-bold text-brand-tint">{formatPrice(combo.originalPrice)}</span>
+              <span className="text-3xl font-bold text-accent">{formatPrice(combo.originalPrice)}</span>
             )}
           </div>
 

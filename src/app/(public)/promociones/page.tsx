@@ -26,9 +26,9 @@ export default async function PromocionesPage({ searchParams }: PromocionesPageP
       </div>
 
       {items.length === 0 ? (
-        <div className="mt-10 rounded-2xl border border-dashed border-zinc-600 bg-zinc-800 p-10 text-center text-zinc-400">
+        <div className="mt-10 rounded-2xl border border-dashed border-zinc-600 bg-surface p-10 text-center text-zinc-400">
           <p>No hay promociones activas en este momento.</p>
-          <Link href="/productos" className="mt-3 inline-block text-sm font-semibold text-brand-tint hover:underline">
+          <Link href="/productos" className="mt-3 inline-block text-sm font-semibold text-accent hover:underline">
             Mirá nuestro catálogo completo →
           </Link>
         </div>

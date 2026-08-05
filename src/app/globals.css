@@ -9,7 +9,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #1a1a1a;
+  --background: #0a0a0a;
   --foreground: #f4f4f5;
 }
 
@@ -18,12 +18,22 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* Identidad histórica: hoy solo la usa el hero del Home (collage de fotos),
+     que mantiene su diseño propio sin cambios. */
   --color-brand: #4c545b;
   --color-brand-dark: #3d4449;
   --color-brand-light: #e4e5e6;
   --color-brand-tint: #9aa3ab;
+
+  /* Azules exclusivos de las secciones apiladas del Home. */
   --color-navy: #0a0e1a;
   --color-navy-light: #12162e;
+
+  /* Nueva identidad del resto del sitio público: negro profundo + verde lima. */
+  --color-accent: #a8d600;
+  --color-accent-dark: #8fb600;
+  --color-surface: #141414;
 }
 
 body {

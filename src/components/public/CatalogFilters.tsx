@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Loader2, Search, SlidersHorizontal, X } from "lucide-react";
 import type { Brand, Category } from "@/types/database";
 
 const SORT_OPTIONS: { value: "newest" | "price_asc" | "price_desc"; label: string }[] = [
@@ -20,6 +20,7 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const [isNavigating, startTransition] = useTransition();
 
   const activeCategory = searchParams.get("categoria") ?? "";
   const activeBrand = searchParams.get("marca") ?? "";
@@ -28,15 +29,21 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
   const [searchInput, setSearchInput] = useState(activeSearch);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
+  // "Buscando" cubre tanto la espera del debounce (el input ya cambió pero
+  // todavía no se disparó la navegación) como la navegación en sí (mientras
+  // Next re-renderiza la página con los nuevos resultados).
+  const isSearching = searchInput !== activeSearch || isNavigating;
+
   useEffect(() => {
     if (searchInput === (searchParams.get("buscar") ?? "")) {
       return;
     }
 
     const timeout = setTimeout(() => {
-      updateParams({ buscar: searchInput || null });
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, 400);
+      startTransition(() => {
+        updateParams({ buscar: searchInput || null });
+      });
+    }, 300);
 
     return () => clearTimeout(timeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -72,8 +79,8 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
         onClick={() => updateParams({ categoria: null })}
         className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
           activeCategory === ""
-            ? "bg-brand text-white"
-            : "border border-zinc-600 text-zinc-300 hover:border-brand-tint"
+            ? "bg-accent text-black"
+            : "border border-zinc-600 text-zinc-300 hover:border-accent"
         }`}
       >
         Todas
@@ -85,8 +92,8 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
           onClick={() => updateParams({ categoria: category.slug })}
           className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
             activeCategory === category.slug
-              ? "bg-brand text-white"
-              : "border border-zinc-600 text-zinc-300 hover:border-brand-tint"
+              ? "bg-accent text-black"
+              : "border border-zinc-600 text-zinc-300 hover:border-accent"
           }`}
         >
           {category.name}
@@ -102,8 +109,8 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
         onClick={() => updateParams({ marca: null })}
         className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
           activeBrand === ""
-            ? "bg-brand text-white"
-            : "border border-zinc-600 text-zinc-300 hover:border-brand-tint"
+            ? "bg-accent text-black"
+            : "border border-zinc-600 text-zinc-300 hover:border-accent"
         }`}
       >
         Todas
@@ -115,8 +122,8 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
           onClick={() => updateParams({ marca: brand.slug })}
           className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
             activeBrand === brand.slug
-              ? "bg-brand text-white"
-              : "border border-zinc-600 text-zinc-300 hover:border-brand-tint"
+              ? "bg-accent text-black"
+              : "border border-zinc-600 text-zinc-300 hover:border-accent"
           }`}
         >
           {brand.name}
@@ -129,7 +136,7 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
     <select
       value={activeSort}
       onChange={(event) => updateParams({ orden: event.target.value })}
-      className="rounded-lg border border-zinc-600 bg-zinc-800 px-3 py-2 text-sm text-zinc-300 outline-none"
+      className="rounded-lg border border-zinc-600 bg-surface px-3 py-2 text-sm text-zinc-300 outline-none"
     >
       {SORT_OPTIONS.map((option) => (
         <option key={option.value} value={option.value}>
@@ -148,8 +155,15 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
             placeholder="Buscar..."
-            className="w-full rounded-lg border border-zinc-600 bg-zinc-800 py-2 pl-9 pr-3 text-sm text-white outline-none placeholder:text-zinc-400 focus:border-brand-tint"
+            className="w-full rounded-lg border border-zinc-600 bg-surface py-2 pl-9 pr-8 text-sm text-white outline-none placeholder:text-zinc-400 focus:border-accent"
           />
+          {isSearching ? (
+            <Loader2
+              size={14}
+              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-accent"
+              aria-hidden="true"
+            />
+          ) : null}
         </div>
         <button
           type="button"
@@ -158,7 +172,7 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
         >
           <SlidersHorizontal size={16} />
           {hasActiveFilters ? (
-            <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-brand" />
+            <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-accent" />
           ) : null}
         </button>
       </div>
@@ -168,7 +182,7 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
           className="fixed inset-0 z-50 flex items-end bg-black/50 sm:hidden"
           onClick={() => setIsMobileOpen(false)}
         >
-          <div className="w-full rounded-t-2xl bg-zinc-800 p-5" onClick={(event) => event.stopPropagation()}>
+          <div className="w-full rounded-t-2xl bg-surface p-5" onClick={(event) => event.stopPropagation()}>
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-base font-semibold text-white">Filtros</h2>
               <button type="button" onClick={() => setIsMobileOpen(false)} aria-label="Cerrar filtros">
@@ -206,7 +220,7 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
               <button
                 type="button"
                 onClick={() => setIsMobileOpen(false)}
-                className="flex-1 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white"
+                className="flex-1 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-black"
               >
                 Aplicar
               </button>
@@ -222,8 +236,15 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
             placeholder="Buscar..."
-            className="w-full rounded-lg border border-zinc-600 bg-zinc-800 py-2 pl-9 pr-3 text-sm text-white outline-none placeholder:text-zinc-400 focus:border-brand-tint"
+            className="w-full rounded-lg border border-zinc-600 bg-surface py-2 pl-9 pr-8 text-sm text-white outline-none placeholder:text-zinc-400 focus:border-accent"
           />
+          {isSearching ? (
+            <Loader2
+              size={14}
+              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-accent"
+              aria-hidden="true"
+            />
+          ) : null}
         </div>
 
         {categoryChips}
@@ -236,7 +257,7 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
           <button
             type="button"
             onClick={clearFilters}
-            className="text-sm font-medium text-zinc-400 hover:text-brand-tint hover:underline"
+            className="text-sm font-medium text-zinc-400 hover:text-accent hover:underline"
           >
             Limpiar filtros
           </button>

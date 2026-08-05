@@ -43,12 +43,12 @@ export default function SiteHeader({ categories }: SiteHeaderProps) {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-700 bg-navy text-zinc-100">
+    <header className="sticky top-0 z-40 border-b border-zinc-700 bg-background text-zinc-100">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-3 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5 leading-none">
           <Image src="/logo-icon.png" alt="Punto Fit CBA" width={40} height={40} className="h-10 w-10" priority />
           <span className="flex flex-col">
-            <span className="text-base font-bold tracking-tight text-brand-tint">PUNTOFITCBA</span>
+            <span className="text-base font-bold tracking-tight text-accent">PUNTOFITCBA</span>
             <span className="text-[10px] font-medium uppercase tracking-[0.3em] text-zinc-400">Suplementos</span>
           </span>
         </Link>
@@ -56,7 +56,7 @@ export default function SiteHeader({ categories }: SiteHeaderProps) {
         <nav className="order-3 flex w-full flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-zinc-300 sm:order-none sm:w-auto sm:flex-nowrap sm:gap-x-6">
           <div ref={productsMenuRef} className="group relative">
             <div className="flex items-center gap-1">
-              <Link href="/productos" className="whitespace-nowrap transition hover:text-brand-tint">
+              <Link href="/productos" className="whitespace-nowrap transition hover:text-accent">
                 Productos
               </Link>
               <button
@@ -65,7 +65,7 @@ export default function SiteHeader({ categories }: SiteHeaderProps) {
                 aria-expanded={isProductsOpen}
                 aria-haspopup="true"
                 aria-label="Mostrar categorías de productos"
-                className="flex-shrink-0 text-zinc-400 transition hover:text-brand-tint"
+                className="flex-shrink-0 text-zinc-400 transition hover:text-accent"
               >
                 <ChevronDown
                   size={14}
@@ -76,7 +76,7 @@ export default function SiteHeader({ categories }: SiteHeaderProps) {
 
             <div
               role="menu"
-              className={`absolute left-0 top-full z-50 mt-2 max-h-[70vh] w-56 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-zinc-700 bg-zinc-800 py-2 shadow-lg transition duration-150 ease-out ${
+              className={`absolute left-0 top-full z-50 mt-2 max-h-[70vh] w-56 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-zinc-700 bg-surface py-2 shadow-lg transition duration-150 ease-out ${
                 isProductsOpen
                   ? "visible translate-y-0 opacity-100"
                   : "invisible -translate-y-1 opacity-0 sm:group-hover:visible sm:group-hover:translate-y-0 sm:group-hover:opacity-100"
@@ -86,7 +86,7 @@ export default function SiteHeader({ categories }: SiteHeaderProps) {
                 href="/productos"
                 role="menuitem"
                 onClick={() => setIsProductsOpen(false)}
-                className="block whitespace-nowrap px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-700 hover:text-brand-tint"
+                className="block whitespace-nowrap px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-700 hover:text-accent"
               >
                 Ver todos los productos
               </Link>
@@ -100,7 +100,7 @@ export default function SiteHeader({ categories }: SiteHeaderProps) {
                       href={`/productos?categoria=${category.slug}`}
                       role="menuitem"
                       onClick={() => setIsProductsOpen(false)}
-                      className="block whitespace-nowrap px-4 py-2 text-sm text-zinc-300 transition hover:bg-zinc-700 hover:text-brand-tint"
+                      className="block whitespace-nowrap px-4 py-2 text-sm text-zinc-300 transition hover:bg-zinc-700 hover:text-accent"
                     >
                       {category.name}
                     </Link>
@@ -111,7 +111,7 @@ export default function SiteHeader({ categories }: SiteHeaderProps) {
           </div>
 
           {navItems.map((item) => (
-            <Link key={item.href} href={item.href} className="whitespace-nowrap transition hover:text-brand-tint">
+            <Link key={item.href} href={item.href} className="whitespace-nowrap transition hover:text-accent">
               {item.label}
             </Link>
           ))}
@@ -134,7 +134,7 @@ export default function SiteHeader({ categories }: SiteHeaderProps) {
             className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-zinc-600 text-zinc-300 transition hover:bg-zinc-700"
           >
             <ShoppingCart size={18} />
-            <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-brand text-[10px] font-bold text-white">
+            <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-black">
               {totalItems}
             </span>
           </button>
