@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createCombo, updateCombo } from "@/lib/actions/combos";
 import { formatPrice } from "@/lib/utils/format";
 import { slugify } from "@/lib/utils/slug";
+import { formatFileSizeMB, isImageTooLarge, MAX_IMAGE_SIZE_MB } from "@/lib/utils/validate-image";
 import type { ComboWithItems, Product } from "@/types/database";
 
 type ComboFormProps = {
@@ -78,6 +79,15 @@ export default function ComboForm({ initialProducts, mode = "create", combo }: C
       return;
     }
 
+    if (isImageTooLarge(file)) {
+      setMessage(
+        `La imagen pesa ${formatFileSizeMB(file.size)}MB, es demasiado. Probá con una de hasta ${MAX_IMAGE_SIZE_MB}MB.`,
+      );
+      event.target.value = "";
+      return;
+    }
+
+    setMessage("");
     setImageFile(file);
     setPreviewUrl(URL.createObjectURL(file));
   };

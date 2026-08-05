@@ -4,6 +4,7 @@ import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createBrand, updateBrand } from "@/lib/actions/brands";
 import { slugify } from "@/lib/utils/slug";
+import { formatFileSizeMB, isImageTooLarge, MAX_IMAGE_SIZE_MB } from "@/lib/utils/validate-image";
 import type { Brand } from "@/types/database";
 
 const initialErrors = {
@@ -43,6 +44,15 @@ export default function BrandForm({ brand, mode = "create" }: BrandFormProps) {
       return;
     }
 
+    if (isImageTooLarge(file)) {
+      setMessage(
+        `El logo pesa ${formatFileSizeMB(file.size)}MB, es demasiado. Probá con uno de hasta ${MAX_IMAGE_SIZE_MB}MB.`,
+      );
+      event.target.value = "";
+      return;
+    }
+
+    setMessage("");
     setLogoFile(file);
     setPreviewUrl(URL.createObjectURL(file));
   };

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createProduct, updateProduct } from "@/lib/actions/products";
 import { formatPrice } from "@/lib/utils/format";
 import { slugify } from "@/lib/utils/slug";
+import { formatFileSizeMB, isImageTooLarge, MAX_IMAGE_SIZE_MB } from "@/lib/utils/validate-image";
 import type { Brand, Category, Product, ProductImage } from "@/types/database";
 
 const initialErrors = {
@@ -65,10 +66,22 @@ export default function ProductForm({ initialCategories, initialBrands, product,
   const handleImageSelection = (event: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files ?? []);
     const validFiles = files.filter((file) => ["image/jpeg", "image/png", "image/webp"].includes(file.type));
-    setNewImages(validFiles);
-    setNewPreviews(validFiles.map((file) => URL.createObjectURL(file)));
+    const oversizedFiles = validFiles.filter(isImageTooLarge);
+    const acceptedFiles = validFiles.filter((file) => !isImageTooLarge(file));
 
-    if (validFiles.length > 0 && !primaryImageId) {
+    if (oversizedFiles.length > 0) {
+      const names = oversizedFiles.map((file) => `${file.name} (${formatFileSizeMB(file.size)}MB)`).join(", ");
+      setMessage(
+        `${oversizedFiles.length === 1 ? "Esta imagen pesa" : "Estas imágenes pesan"} demasiado: ${names}. Probá con archivos de hasta ${MAX_IMAGE_SIZE_MB}MB.`,
+      );
+    } else {
+      setMessage("");
+    }
+
+    setNewImages(acceptedFiles);
+    setNewPreviews(acceptedFiles.map((file) => URL.createObjectURL(file)));
+
+    if (acceptedFiles.length > 0 && !primaryImageId) {
       setPrimaryImageId(`new:0`);
     }
   };
