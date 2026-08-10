@@ -125,3 +125,63 @@ export interface Testimonial {
   active: boolean;
   created_at: string;
 }
+
+export type OrderSource = "web" | "telegram" | "presencial";
+
+export type OrderStatus = "pending" | "confirmed" | "paid" | "cancelled";
+
+export interface Order {
+  id: string;
+  source: OrderSource;
+  customer_name: string | null;
+  customer_phone: string | null;
+  status: OrderStatus;
+  total: number;
+  notes: string | null;
+  created_at: string;
+  confirmed_at: string | null;
+  paid_at: string | null;
+  items?: OrderItem[];
+}
+
+export interface OrderItem {
+  id: string;
+  order_id: string;
+  product_id: string | null;
+  combo_id: string | null;
+  flavor_id: string | null;
+  item_name: string;
+  quantity: number;
+  unit_price: number;
+  subtotal: number;
+  product?: Product | null;
+  combo?: Combo | null;
+  flavor?: ProductFlavor | null;
+}
+
+export type ExpenseType = "gasto" | "compra";
+
+export type ExpenseSource = "telegram" | "web";
+
+export interface Expense {
+  id: string;
+  type: ExpenseType;
+  category: string | null;
+  description: string;
+  amount: number;
+  source: ExpenseSource;
+  created_at: string;
+  items?: ExpenseItem[];
+}
+
+export interface ExpenseItem {
+  id: string;
+  expense_id: string;
+  product_id: string | null;
+  flavor_id: string | null;
+  item_name: string;
+  quantity: number;
+  unit_cost: number | null;
+  product?: Product | null;
+  flavor?: ProductFlavor | null;
+}
