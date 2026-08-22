@@ -13,9 +13,17 @@ type FeaturedCombo = ComboWithItems & {
 
 type FeaturedCombosSectionProps = {
   combos: FeaturedCombo[];
+  title?: string;
+  subtitle?: string;
+  viewAllHref?: string;
 };
 
-export default function FeaturedCombosSection({ combos }: FeaturedCombosSectionProps) {
+export default function FeaturedCombosSection({
+  combos,
+  title = "Combos",
+  subtitle = "Ahorrá más llevando el pack completo.",
+  viewAllHref = "/combos",
+}: FeaturedCombosSectionProps) {
   if (combos.length === 0) {
     return null;
   }
@@ -25,10 +33,10 @@ export default function FeaturedCombosSection({ combos }: FeaturedCombosSectionP
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-6 flex items-end justify-between">
           <div>
-            <h2 className="text-2xl font-bold text-white sm:text-3xl">Combos</h2>
-            <p className="mt-1 text-sm text-zinc-400">Ahorrá más llevando el pack completo.</p>
+            <h2 className="text-2xl font-bold text-white sm:text-3xl">{title}</h2>
+            <p className="mt-1 text-sm text-zinc-400">{subtitle}</p>
           </div>
-          <Link href="/combos" className="hidden text-sm font-semibold text-brand-tint hover:text-brand-tint sm:block">
+          <Link href={viewAllHref} className="hidden text-sm font-semibold text-brand-tint hover:text-brand-tint sm:block">
             Ver todos →
           </Link>
         </div>

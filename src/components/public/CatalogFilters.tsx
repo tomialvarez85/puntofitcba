@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Loader2, Search, SlidersHorizontal, X } from "lucide-react";
+import { slugify } from "@/lib/utils/slug";
 import type { Brand, Category } from "@/types/database";
 
 const SORT_OPTIONS: { value: "newest" | "price_asc" | "price_desc"; label: string }[] = [
@@ -14,9 +15,10 @@ const SORT_OPTIONS: { value: "newest" | "price_asc" | "price_desc"; label: strin
 type CatalogFiltersProps = {
   categories?: Category[];
   brands?: Brand[];
+  tags?: string[];
 };
 
-export default function CatalogFilters({ categories = [], brands = [] }: CatalogFiltersProps) {
+export default function CatalogFilters({ categories = [], brands = [], tags = [] }: CatalogFiltersProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -24,6 +26,7 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
 
   const activeCategory = searchParams.get("categoria") ?? "";
   const activeBrand = searchParams.get("marca") ?? "";
+  const activeTag = searchParams.get("tag") ?? "";
   const activeSort = searchParams.get("orden") ?? "newest";
   const activeSearch = searchParams.get("buscar") ?? "";
   const [searchInput, setSearchInput] = useState(activeSearch);
@@ -64,7 +67,9 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
   }
 
-  const hasActiveFilters = Boolean(activeCategory || activeBrand || activeSearch || activeSort !== "newest");
+  const hasActiveFilters = Boolean(
+    activeCategory || activeBrand || activeTag || activeSearch || activeSort !== "newest",
+  );
 
   const clearFilters = () => {
     setSearchInput("");
@@ -129,6 +134,39 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
           {brand.name}
         </button>
       ))}
+    </div>
+  );
+
+  const tagChips = tags.length > 0 && (
+    <div className="flex flex-wrap gap-2">
+      <button
+        type="button"
+        onClick={() => updateParams({ tag: null })}
+        className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
+          activeTag === ""
+            ? "bg-accent text-black"
+            : "border border-zinc-600 text-zinc-300 hover:border-accent"
+        }`}
+      >
+        Todos
+      </button>
+      {tags.map((tag) => {
+        const tagSlug = slugify(tag);
+        return (
+          <button
+            key={tag}
+            type="button"
+            onClick={() => updateParams({ tag: tagSlug })}
+            className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
+              activeTag === tagSlug
+                ? "bg-accent text-black"
+                : "border border-zinc-600 text-zinc-300 hover:border-accent"
+            }`}
+          >
+            {tag}
+          </button>
+        );
+      })}
     </div>
   );
 
@@ -204,6 +242,13 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
               </div>
             ) : null}
 
+            {tagChips ? (
+              <div className="mb-5">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">Etiqueta</p>
+                {tagChips}
+              </div>
+            ) : null}
+
             <div className="mb-5">
               <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">Ordenar por</p>
               {sortSelect}
@@ -250,6 +295,8 @@ export default function CatalogFilters({ categories = [], brands = [] }: Catalog
         {categoryChips}
 
         {brandChips}
+
+        {tagChips}
 
         {sortSelect}
 

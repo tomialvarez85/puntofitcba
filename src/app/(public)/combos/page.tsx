@@ -1,13 +1,14 @@
 import { Suspense } from "react";
 import CatalogFilters from "@/components/public/CatalogFilters";
 import ComboCard from "@/components/public/ComboCard";
-import { getCatalogCombos } from "@/lib/data/public";
+import { getCatalogCombos, getComboTags } from "@/lib/data/public";
 import type { CatalogSortBy } from "@/lib/data/public";
+import { slugify } from "@/lib/utils/slug";
 
 const VALID_SORTS: CatalogSortBy[] = ["newest", "price_asc", "price_desc"];
 
 type CombosPageProps = {
-  searchParams: Promise<{ buscar?: string; orden?: string }>;
+  searchParams: Promise<{ buscar?: string; orden?: string; tag?: string }>;
 };
 
 export default async function CombosPage({ searchParams }: CombosPageProps) {
@@ -15,7 +16,10 @@ export default async function CombosPage({ searchParams }: CombosPageProps) {
   const searchTerm = params.buscar || undefined;
   const sortBy = VALID_SORTS.includes(params.orden as CatalogSortBy) ? (params.orden as CatalogSortBy) : "newest";
 
-  const combos = await getCatalogCombos({ searchTerm, sortBy });
+  const tags = await getComboTags();
+  const activeTag = tags.find((tag) => slugify(tag) === params.tag) ?? undefined;
+
+  const combos = await getCatalogCombos({ searchTerm, sortBy, tagFilter: activeTag });
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
@@ -25,7 +29,7 @@ export default async function CombosPage({ searchParams }: CombosPageProps) {
       </div>
 
       <Suspense fallback={null}>
-        <CatalogFilters />
+        <CatalogFilters tags={tags} />
       </Suspense>
 
       {combos.length === 0 ? (

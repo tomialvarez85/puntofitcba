@@ -8,6 +8,7 @@ import TestimonialsSection from "@/components/public/TestimonialsSection";
 import {
   getActivePromotions,
   getBrandsWithProducts,
+  getCombosByTag,
   getFeaturedCombos,
   getFeaturedProducts,
 } from "@/lib/data/public";
@@ -17,8 +18,9 @@ import type { ActivePromotion } from "@/lib/data/public";
 import type { Brand } from "@/types/database";
 
 export default async function HomePage() {
-  const [combos, brands, promotions, products, testimonials] = await Promise.all([
+  const [combos, proteinCreatineCombos, brands, promotions, products, testimonials] = await Promise.all([
     getFeaturedCombos(6),
+    getCombosByTag("Proteína + Creatina", 6),
     getBrandsWithProducts(),
     getActivePromotions(4),
     getFeaturedProducts(8),
@@ -58,6 +60,12 @@ export default async function HomePage() {
       </section>
 
       <FeaturedCombosSection combos={combos} />
+
+      <FeaturedCombosSection
+        combos={proteinCreatineCombos}
+        title="Combos de Proteína + Creatina"
+        subtitle="La combinación ideal para potenciar tus resultados."
+      />
 
       {brands.length > 0 ? (
         <section className="bg-background py-12">

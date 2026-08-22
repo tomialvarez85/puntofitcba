@@ -65,6 +65,7 @@ export interface Combo {
   price: number;
   image_url: string | null;
   active: boolean;
+  tag: string | null;
   created_at: string;
   updated_at: string;
 }

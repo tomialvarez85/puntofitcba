@@ -17,6 +17,7 @@ export async function createCombo(formData: FormData) {
   const description = getFormValue(formData, "description").trim();
   const price = Number(getFormValue(formData, "price"));
   const active = getFormValue(formData, "active") === "on";
+  const tag = getFormValue(formData, "tag").trim();
   const productIds = formData.getAll("item_product_ids") as string[];
   const quantities = formData.getAll("item_quantities") as string[];
   const allowFlavorSelectionFlags = formData.getAll("item_allow_flavor_selection") as string[];
@@ -48,6 +49,7 @@ export async function createCombo(formData: FormData) {
       description: description || null,
       price,
       active,
+      tag: tag || null,
     })
     .select("id")
     .single();
@@ -103,6 +105,7 @@ export async function updateCombo(formData: FormData) {
   const description = getFormValue(formData, "description").trim();
   const price = Number(getFormValue(formData, "price"));
   const active = getFormValue(formData, "active") === "on";
+  const tag = getFormValue(formData, "tag").trim();
   const productIds = formData.getAll("item_product_ids") as string[];
   const quantities = formData.getAll("item_quantities") as string[];
   const allowFlavorSelectionFlags = formData.getAll("item_allow_flavor_selection") as string[];
@@ -134,6 +137,7 @@ export async function updateCombo(formData: FormData) {
       description: description || null,
       price,
       active,
+      tag: tag || null,
     })
     .eq("id", comboId);
 

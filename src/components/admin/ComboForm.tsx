@@ -16,6 +16,9 @@ type ComboFormProps = {
   combo?: ComboWithItems | null;
 };
 
+const PREDEFINED_TAGS = ["Proteína + Creatina", "Volumen", "Definición", "Iniciación"];
+const CUSTOM_TAG_VALUE = "__custom__";
+
 type ComboItemDraft = {
   productId: string;
   quantity: number;
@@ -36,6 +39,10 @@ export default function ComboForm({ initialProducts, mode = "create", combo }: C
   const [description, setDescription] = useState(combo?.description ?? "");
   const [price, setPrice] = useState(combo?.price?.toString() ?? "");
   const [active, setActive] = useState(combo?.active ?? true);
+  const [tag, setTag] = useState(combo?.tag ?? "");
+  const [isCustomTag, setIsCustomTag] = useState(
+    Boolean(combo?.tag) && !PREDEFINED_TAGS.includes(combo?.tag ?? ""),
+  );
   const [items, setItems] = useState<ComboItemDraft[]>(() => {
     if (!combo?.items) {
       return [];
@@ -138,6 +145,7 @@ export default function ComboForm({ initialProducts, mode = "create", combo }: C
       formData.set("description", description);
       formData.set("price", price);
       formData.set("active", active ? "on" : "off");
+      formData.set("tag", tag);
 
       items.forEach((item) => {
         formData.append("item_product_ids", item.productId);
@@ -249,6 +257,45 @@ export default function ComboForm({ initialProducts, mode = "create", combo }: C
             />
             Combo activo
           </label>
+        </div>
+
+        <div>
+          <label className="mb-1 block text-sm font-medium text-zinc-200" htmlFor="tag-select">
+            Etiqueta (opcional)
+          </label>
+          <select
+            id="tag-select"
+            value={isCustomTag ? CUSTOM_TAG_VALUE : tag}
+            onChange={(event) => {
+              const value = event.target.value;
+              if (value === CUSTOM_TAG_VALUE) {
+                setIsCustomTag(true);
+                setTag("");
+              } else {
+                setIsCustomTag(false);
+                setTag(value);
+              }
+            }}
+            className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none"
+          >
+            <option value="">Sin etiqueta</option>
+            {PREDEFINED_TAGS.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+            <option value={CUSTOM_TAG_VALUE}>Otra (escribir)...</option>
+          </select>
+
+          {isCustomTag ? (
+            <input
+              type="text"
+              value={tag}
+              onChange={(event) => setTag(event.target.value)}
+              placeholder="Escribí la etiqueta"
+              className="mt-2 w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none"
+            />
+          ) : null}
         </div>
 
         <div className="rounded-2xl border border-zinc-700 bg-zinc-900/60 p-4">

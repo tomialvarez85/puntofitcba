@@ -273,6 +273,7 @@ export async function getCatalogProducts(filters: CatalogProductFilters = {}): P
 export type CatalogComboFilters = {
   searchTerm?: string;
   sortBy?: CatalogSortBy;
+  tagFilter?: string;
 };
 
 export type CatalogCombo = ComboWithItems & {
@@ -283,7 +284,7 @@ export type CatalogCombo = ComboWithItems & {
 
 export async function getCatalogCombos(filters: CatalogComboFilters = {}): Promise<CatalogCombo[]> {
   const supabase = await createClient();
-  const { searchTerm, sortBy = "newest" } = filters;
+  const { searchTerm, sortBy = "newest", tagFilter } = filters;
 
   let query = supabase
     .from("combos")
@@ -296,6 +297,7 @@ export async function getCatalogCombos(filters: CatalogComboFilters = {}): Promi
         price,
         image_url,
         active,
+        tag,
         created_at,
         updated_at,
         items:combo_items(
@@ -309,6 +311,10 @@ export async function getCatalogCombos(filters: CatalogComboFilters = {}): Promi
       `,
     )
     .eq("active", true);
+
+  if (tagFilter) {
+    query = query.eq("tag", tagFilter);
+  }
 
   const cleanSearchTerm = searchTerm ? sanitizeSearchTerm(searchTerm) : "";
 
@@ -674,6 +680,69 @@ export async function getFeaturedCombos(limit: number): Promise<ComboWithItems[]
       `,
     )
     .eq("active", true)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    throw error;
+  }
+
+  const combos = (data as unknown as ComboWithItems[]) ?? [];
+
+  return combos.map((combo) => ({
+    ...combo,
+    requiresFlavorSelection: comboRequiresFlavorSelection(combo.items),
+  }));
+}
+
+export async function getComboTags(): Promise<string[]> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase.from("combos").select("tag").eq("active", true).not("tag", "is", null);
+
+  if (error) {
+    throw error;
+  }
+
+  const tags = new Set<string>();
+  for (const row of (data as unknown as { tag: string | null }[]) ?? []) {
+    if (row.tag) {
+      tags.add(row.tag);
+    }
+  }
+
+  return Array.from(tags).sort((a, b) => a.localeCompare(b, "es"));
+}
+
+export async function getCombosByTag(tag: string, limit: number): Promise<ComboWithItems[]> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("combos")
+    .select(
+      `
+        id,
+        name,
+        slug,
+        description,
+        price,
+        image_url,
+        active,
+        tag,
+        created_at,
+        updated_at,
+        items:combo_items(
+          id,
+          combo_id,
+          product_id,
+          quantity,
+          allow_flavor_selection,
+          product:products(id, name, slug, price, active, flavors:product_flavors(id, product_id, name, stock, active, created_at))
+        )
+      `,
+    )
+    .eq("active", true)
+    .eq("tag", tag)
     .order("created_at", { ascending: false })
     .limit(limit);
 
