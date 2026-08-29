@@ -4,47 +4,63 @@ import type { Brand, ComboWithItems, Product, PromotionWithLinks } from "@/types
 
 export { getCategories } from "@/lib/data/categories";
 
+function logSupabaseError(functionName: string, table: string, error: unknown, context?: Record<string, unknown>) {
+  const err = error as { message?: string; code?: string; details?: string; hint?: string } | null;
+  console.error(`[public.ts] ${functionName} failed querying "${table}"`, {
+    message: err?.message ?? String(error),
+    code: err?.code ?? null,
+    details: err?.details ?? null,
+    hint: err?.hint ?? null,
+    ...context,
+  });
+}
+
 export async function getBrandsWithProducts(categorySlug?: string): Promise<Brand[]> {
   const supabase = await createClient();
 
-  let categoryId: string | null = null;
+  try {
+    let categoryId: string | null = null;
 
-  if (categorySlug) {
-    const { data: category, error: categoryError } = await supabase
-      .from("categories")
-      .select("id")
-      .eq("slug", categorySlug)
-      .maybeSingle();
+    if (categorySlug) {
+      const { data: category, error: categoryError } = await supabase
+        .from("categories")
+        .select("id")
+        .eq("slug", categorySlug)
+        .maybeSingle();
 
-    if (categoryError) {
-      throw categoryError;
+      if (categoryError) {
+        throw categoryError;
+      }
+
+      if (!category) {
+        return [];
+      }
+
+      categoryId = category.id;
     }
 
-    if (!category) {
-      return [];
+    let query = supabase
+      .from("brands")
+      .select("id, name, slug, logo_url, created_at, products:products!inner(id)")
+      .eq("products.active", true);
+
+    if (categoryId) {
+      query = query.eq("products.category_id", categoryId);
     }
 
-    categoryId = category.id;
+    const { data, error } = await query.order("name", { ascending: true });
+
+    if (error) {
+      throw error;
+    }
+
+    const rows = (data as unknown as (Brand & { products: { id: string }[] })[]) ?? [];
+
+    return rows.map(({ products: _products, ...brand }) => brand);
+  } catch (error) {
+    logSupabaseError("getBrandsWithProducts", "brands", error, { categorySlug });
+    return [];
   }
-
-  let query = supabase
-    .from("brands")
-    .select("id, name, slug, logo_url, created_at, products:products!inner(id)")
-    .eq("products.active", true);
-
-  if (categoryId) {
-    query = query.eq("products.category_id", categoryId);
-  }
-
-  const { data, error } = await query.order("name", { ascending: true });
-
-  if (error) {
-    throw error;
-  }
-
-  const rows = (data as unknown as (Brand & { products: { id: string }[] })[]) ?? [];
-
-  return rows.map(({ products: _products, ...brand }) => brand);
 }
 
 export type CatalogSortBy = "newest" | "price_asc" | "price_desc";
@@ -96,51 +112,56 @@ async function getActivePromotionDiscountMaps(): Promise<{
 }> {
   const supabase = await createClient();
 
-  const { data, error } = await supabase
-    .from("promotions")
-    .select(
-      `
-        discount_type,
-        discount_value,
-        start_date,
-        end_date,
-        active,
-        links:promotion_products(product_id, combo_id)
-      `,
-    )
-    .eq("active", true)
-    .order("created_at", { ascending: false });
+  try {
+    const { data, error } = await supabase
+      .from("promotions")
+      .select(
+        `
+          discount_type,
+          discount_value,
+          start_date,
+          end_date,
+          active,
+          links:promotion_products(product_id, combo_id)
+        `,
+      )
+      .eq("active", true)
+      .order("created_at", { ascending: false });
 
-  if (error) {
-    throw error;
-  }
-
-  const productMap = new Map<string, PromotionDiscount>();
-  const comboMap = new Map<string, PromotionDiscount>();
-
-  for (const promotion of data ?? []) {
-    if (getPromotionStatus(promotion.start_date, promotion.end_date, promotion.active) !== "Activa") {
-      continue;
+    if (error) {
+      throw error;
     }
 
-    for (const link of promotion.links ?? []) {
-      if (link.product_id && !productMap.has(link.product_id)) {
-        productMap.set(link.product_id, {
-          discount_type: promotion.discount_type,
-          discount_value: promotion.discount_value,
-        });
+    const productMap = new Map<string, PromotionDiscount>();
+    const comboMap = new Map<string, PromotionDiscount>();
+
+    for (const promotion of data ?? []) {
+      if (getPromotionStatus(promotion.start_date, promotion.end_date, promotion.active) !== "Activa") {
+        continue;
       }
 
-      if (link.combo_id && !comboMap.has(link.combo_id)) {
-        comboMap.set(link.combo_id, {
-          discount_type: promotion.discount_type,
-          discount_value: promotion.discount_value,
-        });
+      for (const link of promotion.links ?? []) {
+        if (link.product_id && !productMap.has(link.product_id)) {
+          productMap.set(link.product_id, {
+            discount_type: promotion.discount_type,
+            discount_value: promotion.discount_value,
+          });
+        }
+
+        if (link.combo_id && !comboMap.has(link.combo_id)) {
+          comboMap.set(link.combo_id, {
+            discount_type: promotion.discount_type,
+            discount_value: promotion.discount_value,
+          });
+        }
       }
     }
-  }
 
-  return { productMap, comboMap };
+    return { productMap, comboMap };
+  } catch (error) {
+    logSupabaseError("getActivePromotionDiscountMaps", "promotions", error);
+    return { productMap: new Map(), comboMap: new Map() };
+  }
 }
 
 export type CatalogProductFilters = {
@@ -160,114 +181,119 @@ export async function getCatalogProducts(filters: CatalogProductFilters = {}): P
   const supabase = await createClient();
   const { categorySlug, brandSlug, searchTerm, sortBy = "newest" } = filters;
 
-  let categoryId: string | null = null;
+  try {
+    let categoryId: string | null = null;
 
-  if (categorySlug) {
-    const { data: category, error: categoryError } = await supabase
-      .from("categories")
-      .select("id")
-      .eq("slug", categorySlug)
-      .maybeSingle();
+    if (categorySlug) {
+      const { data: category, error: categoryError } = await supabase
+        .from("categories")
+        .select("id")
+        .eq("slug", categorySlug)
+        .maybeSingle();
 
-    if (categoryError) {
-      throw categoryError;
+      if (categoryError) {
+        throw categoryError;
+      }
+
+      if (!category) {
+        return [];
+      }
+
+      categoryId = category.id;
     }
 
-    if (!category) {
-      return [];
+    let brandId: string | null = null;
+
+    if (brandSlug) {
+      const { data: brand, error: brandError } = await supabase
+        .from("brands")
+        .select("id")
+        .eq("slug", brandSlug)
+        .maybeSingle();
+
+      if (brandError) {
+        throw brandError;
+      }
+
+      if (!brand) {
+        return [];
+      }
+
+      brandId = brand.id;
     }
 
-    categoryId = category.id;
-  }
+    let query = supabase
+      .from("products")
+      .select(
+        `
+          id,
+          name,
+          slug,
+          description,
+          price,
+          stock,
+          category_id,
+          active,
+          created_at,
+          updated_at,
+          category:categories(id, name, slug, created_at),
+          images:product_images(id, product_id, url, is_primary, sort_order),
+          flavors:product_flavors(id, product_id, name, stock, active, created_at)
+        `,
+      )
+      .eq("active", true);
 
-  let brandId: string | null = null;
-
-  if (brandSlug) {
-    const { data: brand, error: brandError } = await supabase
-      .from("brands")
-      .select("id")
-      .eq("slug", brandSlug)
-      .maybeSingle();
-
-    if (brandError) {
-      throw brandError;
+    if (categoryId) {
+      query = query.eq("category_id", categoryId);
     }
 
-    if (!brand) {
-      return [];
+    if (brandId) {
+      query = query.eq("brand_id", brandId);
     }
 
-    brandId = brand.id;
+    const cleanSearchTerm = searchTerm ? sanitizeSearchTerm(searchTerm) : "";
+
+    if (cleanSearchTerm) {
+      const pattern = buildAccentInsensitivePattern(cleanSearchTerm);
+      query = query.or(`name.imatch.${pattern},description.imatch.${pattern}`);
+    }
+
+    if (sortBy === "price_asc") {
+      query = query.order("price", { ascending: true });
+    } else if (sortBy === "price_desc") {
+      query = query.order("price", { ascending: false });
+    } else {
+      query = query.order("created_at", { ascending: false });
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+      throw error;
+    }
+
+    const products = (data as unknown as Product[]) ?? [];
+    const { productMap } = await getActivePromotionDiscountMaps();
+
+    return products.map((product) => {
+      const originalPrice = Number(product.price);
+      const promo = productMap.get(product.id);
+      const discountedPrice = promo
+        ? calculateDiscountedPrice(originalPrice, promo.discount_type, promo.discount_value)
+        : originalPrice;
+
+      return {
+        ...product,
+        flavors: (product.flavors ?? []).filter((flavor) => flavor.active),
+        originalPrice,
+        discountedPrice,
+        hasDiscount: discountedPrice < originalPrice,
+      };
+    });
+  } catch (error) {
+    logSupabaseError("getCatalogProducts", "products", error, { categorySlug, brandSlug, searchTerm, sortBy });
+    return [];
   }
-
-  let query = supabase
-    .from("products")
-    .select(
-      `
-        id,
-        name,
-        slug,
-        description,
-        price,
-        stock,
-        category_id,
-        active,
-        created_at,
-        updated_at,
-        category:categories(id, name, slug, created_at),
-        images:product_images(id, product_id, url, is_primary, sort_order),
-        flavors:product_flavors(id, product_id, name, stock, active, created_at)
-      `,
-    )
-    .eq("active", true);
-
-  if (categoryId) {
-    query = query.eq("category_id", categoryId);
-  }
-
-  if (brandId) {
-    query = query.eq("brand_id", brandId);
-  }
-
-  const cleanSearchTerm = searchTerm ? sanitizeSearchTerm(searchTerm) : "";
-
-  if (cleanSearchTerm) {
-    const pattern = buildAccentInsensitivePattern(cleanSearchTerm);
-    query = query.or(`name.imatch.${pattern},description.imatch.${pattern}`);
-  }
-
-  if (sortBy === "price_asc") {
-    query = query.order("price", { ascending: true });
-  } else if (sortBy === "price_desc") {
-    query = query.order("price", { ascending: false });
-  } else {
-    query = query.order("created_at", { ascending: false });
-  }
-
-  const { data, error } = await query;
-
-  if (error) {
-    throw error;
-  }
-
-  const products = (data as unknown as Product[]) ?? [];
-  const { productMap } = await getActivePromotionDiscountMaps();
-
-  return products.map((product) => {
-    const originalPrice = Number(product.price);
-    const promo = productMap.get(product.id);
-    const discountedPrice = promo
-      ? calculateDiscountedPrice(originalPrice, promo.discount_type, promo.discount_value)
-      : originalPrice;
-
-    return {
-      ...product,
-      flavors: (product.flavors ?? []).filter((flavor) => flavor.active),
-      originalPrice,
-      discountedPrice,
-      hasDiscount: discountedPrice < originalPrice,
-    };
-  });
 }
 
 export type CatalogComboFilters = {
@@ -286,75 +312,80 @@ export async function getCatalogCombos(filters: CatalogComboFilters = {}): Promi
   const supabase = await createClient();
   const { searchTerm, sortBy = "newest", tagFilter } = filters;
 
-  let query = supabase
-    .from("combos")
-    .select(
-      `
-        id,
-        name,
-        slug,
-        description,
-        price,
-        image_url,
-        active,
-        tag,
-        created_at,
-        updated_at,
-        items:combo_items(
+  try {
+    let query = supabase
+      .from("combos")
+      .select(
+        `
           id,
-          combo_id,
-          product_id,
-          quantity,
-          allow_flavor_selection,
-          product:products(id, name, slug, price, active, flavors:product_flavors(id, product_id, name, stock, active, created_at))
-        )
-      `,
-    )
-    .eq("active", true);
+          name,
+          slug,
+          description,
+          price,
+          image_url,
+          active,
+          tag,
+          created_at,
+          updated_at,
+          items:combo_items(
+            id,
+            combo_id,
+            product_id,
+            quantity,
+            allow_flavor_selection,
+            product:products(id, name, slug, price, active, flavors:product_flavors(id, product_id, name, stock, active, created_at))
+          )
+        `,
+      )
+      .eq("active", true);
 
-  if (tagFilter) {
-    query = query.eq("tag", tagFilter);
+    if (tagFilter) {
+      query = query.eq("tag", tagFilter);
+    }
+
+    const cleanSearchTerm = searchTerm ? sanitizeSearchTerm(searchTerm) : "";
+
+    if (cleanSearchTerm) {
+      const pattern = buildAccentInsensitivePattern(cleanSearchTerm);
+      query = query.or(`name.imatch.${pattern},description.imatch.${pattern}`);
+    }
+
+    if (sortBy === "price_asc") {
+      query = query.order("price", { ascending: true });
+    } else if (sortBy === "price_desc") {
+      query = query.order("price", { ascending: false });
+    } else {
+      query = query.order("created_at", { ascending: false });
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+      throw error;
+    }
+
+    const combos = (data as unknown as ComboWithItems[]) ?? [];
+    const { comboMap } = await getActivePromotionDiscountMaps();
+
+    return combos.map((combo) => {
+      const originalPrice = Number(combo.price);
+      const promo = comboMap.get(combo.id);
+      const discountedPrice = promo
+        ? calculateDiscountedPrice(originalPrice, promo.discount_type, promo.discount_value)
+        : originalPrice;
+
+      return {
+        ...combo,
+        requiresFlavorSelection: comboRequiresFlavorSelection(combo.items),
+        originalPrice,
+        discountedPrice,
+        hasDiscount: discountedPrice < originalPrice,
+      };
+    });
+  } catch (error) {
+    logSupabaseError("getCatalogCombos", "combos", error, { searchTerm, sortBy, tagFilter });
+    return [];
   }
-
-  const cleanSearchTerm = searchTerm ? sanitizeSearchTerm(searchTerm) : "";
-
-  if (cleanSearchTerm) {
-    const pattern = buildAccentInsensitivePattern(cleanSearchTerm);
-    query = query.or(`name.imatch.${pattern},description.imatch.${pattern}`);
-  }
-
-  if (sortBy === "price_asc") {
-    query = query.order("price", { ascending: true });
-  } else if (sortBy === "price_desc") {
-    query = query.order("price", { ascending: false });
-  } else {
-    query = query.order("created_at", { ascending: false });
-  }
-
-  const { data, error } = await query;
-
-  if (error) {
-    throw error;
-  }
-
-  const combos = (data as unknown as ComboWithItems[]) ?? [];
-  const { comboMap } = await getActivePromotionDiscountMaps();
-
-  return combos.map((combo) => {
-    const originalPrice = Number(combo.price);
-    const promo = comboMap.get(combo.id);
-    const discountedPrice = promo
-      ? calculateDiscountedPrice(originalPrice, promo.discount_type, promo.discount_value)
-      : originalPrice;
-
-    return {
-      ...combo,
-      requiresFlavorSelection: comboRequiresFlavorSelection(combo.items),
-      originalPrice,
-      discountedPrice,
-      hasDiscount: discountedPrice < originalPrice,
-    };
-  });
 }
 
 export type PromotedSortBy = "discount_desc" | "newest";
@@ -656,142 +687,162 @@ export async function getRelatedProducts(categoryId: string, excludeProductId: s
 export async function getFeaturedCombos(limit: number): Promise<ComboWithItems[]> {
   const supabase = await createClient();
 
-  const { data, error } = await supabase
-    .from("combos")
-    .select(
-      `
-        id,
-        name,
-        slug,
-        description,
-        price,
-        image_url,
-        active,
-        created_at,
-        updated_at,
-        items:combo_items(
+  try {
+    const { data, error } = await supabase
+      .from("combos")
+      .select(
+        `
           id,
-          combo_id,
-          product_id,
-          quantity,
-          allow_flavor_selection,
-          product:products(id, name, slug, price, active, flavors:product_flavors(id, product_id, name, stock, active, created_at))
-        )
-      `,
-    )
-    .eq("active", true)
-    .order("created_at", { ascending: false })
-    .limit(limit);
+          name,
+          slug,
+          description,
+          price,
+          image_url,
+          active,
+          created_at,
+          updated_at,
+          items:combo_items(
+            id,
+            combo_id,
+            product_id,
+            quantity,
+            allow_flavor_selection,
+            product:products(id, name, slug, price, active, flavors:product_flavors(id, product_id, name, stock, active, created_at))
+          )
+        `,
+      )
+      .eq("active", true)
+      .order("created_at", { ascending: false })
+      .limit(limit);
 
-  if (error) {
-    throw error;
+    if (error) {
+      throw error;
+    }
+
+    const combos = (data as unknown as ComboWithItems[]) ?? [];
+
+    return combos.map((combo) => ({
+      ...combo,
+      requiresFlavorSelection: comboRequiresFlavorSelection(combo.items),
+    }));
+  } catch (error) {
+    logSupabaseError("getFeaturedCombos", "combos", error, { limit });
+    return [];
   }
-
-  const combos = (data as unknown as ComboWithItems[]) ?? [];
-
-  return combos.map((combo) => ({
-    ...combo,
-    requiresFlavorSelection: comboRequiresFlavorSelection(combo.items),
-  }));
 }
 
 export async function getComboTags(): Promise<string[]> {
   const supabase = await createClient();
 
-  const { data, error } = await supabase.from("combos").select("tag").eq("active", true).not("tag", "is", null);
+  try {
+    const { data, error } = await supabase.from("combos").select("tag").eq("active", true).not("tag", "is", null);
 
-  if (error) {
-    throw error;
-  }
-
-  const tags = new Set<string>();
-  for (const row of (data as unknown as { tag: string | null }[]) ?? []) {
-    if (row.tag) {
-      tags.add(row.tag);
+    if (error) {
+      throw error;
     }
-  }
 
-  return Array.from(tags).sort((a, b) => a.localeCompare(b, "es"));
+    const tags = new Set<string>();
+    for (const row of (data as unknown as { tag: string | null }[]) ?? []) {
+      if (row.tag) {
+        tags.add(row.tag);
+      }
+    }
+
+    return Array.from(tags).sort((a, b) => a.localeCompare(b, "es"));
+  } catch (error) {
+    logSupabaseError("getComboTags", "combos", error);
+    return [];
+  }
 }
 
 export async function getCombosByTag(tag: string, limit: number): Promise<ComboWithItems[]> {
   const supabase = await createClient();
 
-  const { data, error } = await supabase
-    .from("combos")
-    .select(
-      `
-        id,
-        name,
-        slug,
-        description,
-        price,
-        image_url,
-        active,
-        tag,
-        created_at,
-        updated_at,
-        items:combo_items(
+  try {
+    const { data, error } = await supabase
+      .from("combos")
+      .select(
+        `
           id,
-          combo_id,
-          product_id,
-          quantity,
-          allow_flavor_selection,
-          product:products(id, name, slug, price, active, flavors:product_flavors(id, product_id, name, stock, active, created_at))
-        )
-      `,
-    )
-    .eq("active", true)
-    .eq("tag", tag)
-    .order("created_at", { ascending: false })
-    .limit(limit);
+          name,
+          slug,
+          description,
+          price,
+          image_url,
+          active,
+          tag,
+          created_at,
+          updated_at,
+          items:combo_items(
+            id,
+            combo_id,
+            product_id,
+            quantity,
+            allow_flavor_selection,
+            product:products(id, name, slug, price, active, flavors:product_flavors(id, product_id, name, stock, active, created_at))
+          )
+        `,
+      )
+      .eq("active", true)
+      .eq("tag", tag)
+      .order("created_at", { ascending: false })
+      .limit(limit);
 
-  if (error) {
-    throw error;
+    if (error) {
+      throw error;
+    }
+
+    const combos = (data as unknown as ComboWithItems[]) ?? [];
+
+    return combos.map((combo) => ({
+      ...combo,
+      requiresFlavorSelection: comboRequiresFlavorSelection(combo.items),
+    }));
+  } catch (error) {
+    logSupabaseError("getCombosByTag", "combos", error, { tag, limit });
+    return [];
   }
-
-  const combos = (data as unknown as ComboWithItems[]) ?? [];
-
-  return combos.map((combo) => ({
-    ...combo,
-    requiresFlavorSelection: comboRequiresFlavorSelection(combo.items),
-  }));
 }
 
 export async function getFeaturedProducts(limit: number): Promise<Product[]> {
   const supabase = await createClient();
 
-  const { data, error } = await supabase
-    .from("products")
-    .select(
-      `
-        id,
-        name,
-        slug,
-        description,
-        price,
-        stock,
-        category_id,
-        active,
-        created_at,
-        updated_at,
-        images:product_images(id, product_id, url, is_primary, sort_order),
-        flavors:product_flavors(id, product_id, name, stock, active, created_at)
-      `,
-    )
-    .eq("active", true)
-    .order("created_at", { ascending: false })
-    .limit(limit);
+  try {
+    const { data, error } = await supabase
+      .from("products")
+      .select(
+        `
+          id,
+          name,
+          slug,
+          description,
+          price,
+          stock,
+          category_id,
+          active,
+          created_at,
+          updated_at,
+          images:product_images(id, product_id, url, is_primary, sort_order),
+          flavors:product_flavors(id, product_id, name, stock, active, created_at)
+        `,
+      )
+      .eq("active", true)
+      .order("created_at", { ascending: false })
+      .limit(limit);
 
-  if (error) {
-    throw error;
+    if (error) {
+      throw error;
+    }
+
+    const products = (data as unknown as Product[]) ?? [];
+    return products.map((product) => ({
+      ...product,
+      flavors: (product.flavors ?? []).filter((flavor) => flavor.active),
+    }));
+  } catch (error) {
+    logSupabaseError("getFeaturedProducts", "products", error, { limit });
+    return [];
   }
-
-  const products = (data as unknown as Product[]) ?? [];
-  return products.map((product) => ({
-    ...product,
-    flavors: (product.flavors ?? []).filter((flavor) => flavor.active),
-  }));
 }
 
 export type PromotionTargetWithPrice = {
@@ -811,79 +862,84 @@ export type ActivePromotion = PromotionWithLinks & {
 export async function getActivePromotions(limit: number): Promise<ActivePromotion[]> {
   const supabase = await createClient();
 
-  const { data, error } = await supabase
-    .from("promotions")
-    .select(
-      `
-        id,
-        name,
-        description,
-        discount_type,
-        discount_value,
-        image_url,
-        start_date,
-        end_date,
-        active,
-        created_at,
-        links:promotion_products(
+  try {
+    const { data, error } = await supabase
+      .from("promotions")
+      .select(
+        `
           id,
-          promotion_id,
-          product_id,
-          combo_id,
-          product:products(id, name, slug, price, active, images:product_images(id, url, is_primary, sort_order)),
-          combo:combos(id, name, slug, price, active, image_url)
-        )
-      `,
-    )
-    .eq("active", true)
-    .order("created_at", { ascending: false });
+          name,
+          description,
+          discount_type,
+          discount_value,
+          image_url,
+          start_date,
+          end_date,
+          active,
+          created_at,
+          links:promotion_products(
+            id,
+            promotion_id,
+            product_id,
+            combo_id,
+            product:products(id, name, slug, price, active, images:product_images(id, url, is_primary, sort_order)),
+            combo:combos(id, name, slug, price, active, image_url)
+          )
+        `,
+      )
+      .eq("active", true)
+      .order("created_at", { ascending: false });
 
-  if (error) {
-    throw error;
+    if (error) {
+      throw error;
+    }
+
+    const promotions = (data as unknown as PromotionWithLinks[]) ?? [];
+
+    return promotions
+      .filter((promotion) => getPromotionStatus(promotion.start_date, promotion.end_date, promotion.active) === "Activa")
+      .slice(0, limit)
+      .map((promotion) => {
+        const targets = (promotion.links ?? [])
+          .map((link): PromotionTargetWithPrice | null => {
+            if (link.product) {
+              const images = link.product.images ?? [];
+              const primaryImage = images.find((image) => image.is_primary) ?? images[0];
+              const originalPrice = Number(link.product.price);
+
+              return {
+                type: "product",
+                id: link.product.id,
+                slug: link.product.slug,
+                name: link.product.name,
+                imageUrl: primaryImage?.url ?? null,
+                originalPrice,
+                discountedPrice: calculateDiscountedPrice(originalPrice, promotion.discount_type, promotion.discount_value),
+              };
+            }
+
+            if (link.combo) {
+              const originalPrice = Number(link.combo.price);
+
+              return {
+                type: "combo",
+                id: link.combo.id,
+                slug: link.combo.slug,
+                name: link.combo.name,
+                imageUrl: link.combo.image_url,
+                originalPrice,
+                discountedPrice: calculateDiscountedPrice(originalPrice, promotion.discount_type, promotion.discount_value),
+              };
+            }
+
+            return null;
+          })
+          .filter((target): target is PromotionTargetWithPrice => target !== null);
+
+        return { ...promotion, targets };
+      });
+  } catch (error) {
+    logSupabaseError("getActivePromotions", "promotions", error, { limit });
+    return [];
   }
-
-  const promotions = (data as unknown as PromotionWithLinks[]) ?? [];
-
-  return promotions
-    .filter((promotion) => getPromotionStatus(promotion.start_date, promotion.end_date, promotion.active) === "Activa")
-    .slice(0, limit)
-    .map((promotion) => {
-      const targets = (promotion.links ?? [])
-        .map((link): PromotionTargetWithPrice | null => {
-          if (link.product) {
-            const images = link.product.images ?? [];
-            const primaryImage = images.find((image) => image.is_primary) ?? images[0];
-            const originalPrice = Number(link.product.price);
-
-            return {
-              type: "product",
-              id: link.product.id,
-              slug: link.product.slug,
-              name: link.product.name,
-              imageUrl: primaryImage?.url ?? null,
-              originalPrice,
-              discountedPrice: calculateDiscountedPrice(originalPrice, promotion.discount_type, promotion.discount_value),
-            };
-          }
-
-          if (link.combo) {
-            const originalPrice = Number(link.combo.price);
-
-            return {
-              type: "combo",
-              id: link.combo.id,
-              slug: link.combo.slug,
-              name: link.combo.name,
-              imageUrl: link.combo.image_url,
-              originalPrice,
-              discountedPrice: calculateDiscountedPrice(originalPrice, promotion.discount_type, promotion.discount_value),
-            };
-          }
-
-          return null;
-        })
-        .filter((target): target is PromotionTargetWithPrice => target !== null);
-
-      return { ...promotion, targets };
-    });
 }
