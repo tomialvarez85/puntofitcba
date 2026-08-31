@@ -5,10 +5,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown, Lock, ShoppingCart } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { slugify } from "@/lib/utils/slug";
 import type { Category } from "@/types/database";
 
 const navItems = [
   { label: "Combos", href: "/combos" },
+  { label: "Proteína + Creatina", href: `/combos?tag=${slugify("Proteína + Creatina")}` },
   { label: "Promociones", href: "/promociones" },
 ];
 
