@@ -206,6 +206,27 @@ export async function updatePromotion(formData: FormData) {
   redirect("/admin/promotions");
 }
 
+export async function reorderPromotions(newOrder: { id: string; display_order: number }[]) {
+  const supabase = await createClient();
+
+  if (newOrder.length === 0) {
+    return;
+  }
+
+  const { error } = await supabase
+    .from("promotions")
+    .upsert(
+      newOrder.map(({ id, display_order }) => ({ id, display_order })),
+      { onConflict: "id" },
+    );
+
+  if (error) {
+    throw new Error(error.message || "No se pudo actualizar el orden de las promociones.");
+  }
+
+  revalidatePath("/admin/promotions");
+}
+
 export async function deletePromotion(promotionId: string) {
   const supabase = await createClient();
 

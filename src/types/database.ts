@@ -23,6 +23,7 @@ export interface Product {
   category_id: string | null;
   brand_id: string | null;
   active: boolean;
+  display_order: number;
   created_at: string;
   updated_at: string;
   category?: Category | null;
@@ -66,6 +67,7 @@ export interface Combo {
   image_url: string | null;
   active: boolean;
   tag: string | null;
+  display_order: number;
   created_at: string;
   updated_at: string;
 }
@@ -93,6 +95,7 @@ export interface Promotion {
   start_date: string;
   end_date: string;
   active: boolean;
+  display_order: number;
   created_at: string;
 }
 

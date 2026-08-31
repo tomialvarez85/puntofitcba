@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { deleteCombo, toggleComboActive } from "@/lib/actions/combos";
+import SortableTable, { type SortableColumn } from "@/components/admin/SortableTable";
+import { deleteCombo, reorderCombos, toggleComboActive } from "@/lib/actions/combos";
 import { formatPrice } from "@/lib/utils/format";
 import type { ComboWithItems } from "@/types/database";
 
@@ -45,6 +46,91 @@ export default function CombosTable({ combos }: CombosTableProps) {
     }
   };
 
+  const handleReorder = async (newOrder: { id: string; display_order: number }[]) => {
+    setError(null);
+
+    try {
+      await reorderCombos(newOrder);
+      startTransition(() => router.refresh());
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo actualizar el orden de los combos.");
+      startTransition(() => router.refresh());
+    }
+  };
+
+  const columns: SortableColumn<ComboWithItems>[] = [
+    {
+      header: "Combo",
+      cell: (combo) => (
+        <div className="flex items-center gap-3">
+          {combo.image_url ? (
+            <Image
+              src={combo.image_url}
+              alt={combo.name}
+              width={48}
+              height={48}
+              className="h-12 w-12 rounded-lg object-cover"
+            />
+          ) : (
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-zinc-700 text-xs text-zinc-400">
+              Sin foto
+            </div>
+          )}
+          <div>
+            <p className="font-medium text-white">{combo.name}</p>
+            <p className="text-xs text-zinc-400">{combo.slug}</p>
+          </div>
+        </div>
+      ),
+    },
+    {
+      header: "Precio",
+      cell: (combo) => <span className="text-zinc-300">{formatPrice(Number(combo.price))}</span>,
+    },
+    {
+      header: "Productos",
+      cell: (combo) => <span className="text-zinc-300">{(Array.isArray(combo.items) ? combo.items : []).length}</span>,
+    },
+    {
+      header: "Estado",
+      cell: (combo) => (
+        <button
+          type="button"
+          onClick={() => void handleToggle(combo)}
+          disabled={isPending}
+          className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium transition ${
+            combo.active
+              ? "bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25"
+              : "bg-zinc-600/70 text-zinc-300 hover:bg-zinc-500"
+          } ${isPending ? "cursor-not-allowed opacity-70" : ""}`}
+        >
+          {combo.active ? "Activo" : "Inactivo"}
+        </button>
+      ),
+    },
+    {
+      header: "Acciones",
+      cell: (combo) => (
+        <div className="flex items-center gap-2">
+          <Link
+            href={`/admin/combos/${combo.id}/edit`}
+            className="rounded-md border border-zinc-600 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-700"
+          >
+            Editar
+          </Link>
+          <button
+            type="button"
+            onClick={() => setSelectedCombo(combo)}
+            disabled={isPending}
+            className="rounded-md border border-zinc-600 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-70"
+          >
+            Eliminar
+          </button>
+        </div>
+      ),
+    },
+  ];
+
   return (
     <div className="space-y-4">
       {error ? (
@@ -53,86 +139,7 @@ export default function CombosTable({ combos }: CombosTableProps) {
         </div>
       ) : null}
 
-      <div className="overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-800/70 shadow-xl">
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-zinc-700 text-sm">
-            <thead className="bg-zinc-900/70 text-left text-zinc-400">
-              <tr>
-                <th className="px-4 py-3 font-medium">Combo</th>
-                <th className="px-4 py-3 font-medium">Precio</th>
-                <th className="px-4 py-3 font-medium">Productos</th>
-                <th className="px-4 py-3 font-medium">Estado</th>
-                <th className="px-4 py-3 font-medium">Acciones</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-700">
-              {combos.map((combo) => {
-                const items = Array.isArray(combo.items) ? combo.items : [];
-
-                return (
-                  <tr key={combo.id} className="hover:bg-zinc-700/70">
-                    <td className="px-4 py-4">
-                      <div className="flex items-center gap-3">
-                        {combo.image_url ? (
-                          <Image
-                            src={combo.image_url}
-                            alt={combo.name}
-                            width={48}
-                            height={48}
-                            className="h-12 w-12 rounded-lg object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-zinc-700 text-xs text-zinc-400">
-                            Sin foto
-                          </div>
-                        )}
-                        <div>
-                          <p className="font-medium text-white">{combo.name}</p>
-                          <p className="text-xs text-zinc-400">{combo.slug}</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-4 text-zinc-300">{formatPrice(Number(combo.price))}</td>
-                    <td className="px-4 py-4 text-zinc-300">{items.length}</td>
-                    <td className="px-4 py-4">
-                      <button
-                        type="button"
-                        onClick={() => void handleToggle(combo)}
-                        disabled={isPending}
-                        className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium transition ${
-                          combo.active
-                            ? "bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25"
-                            : "bg-zinc-600/70 text-zinc-300 hover:bg-zinc-500"
-                        } ${isPending ? "cursor-not-allowed opacity-70" : ""}`}
-                      >
-                        {combo.active ? "Activo" : "Inactivo"}
-                      </button>
-                    </td>
-                    <td className="px-4 py-4">
-                      <div className="flex items-center gap-2">
-                        <Link
-                          href={`/admin/combos/${combo.id}/edit`}
-                          className="rounded-md border border-zinc-600 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-700"
-                        >
-                          Editar
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedCombo(combo)}
-                          disabled={isPending}
-                          className="rounded-md border border-zinc-600 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-70"
-                        >
-                          Eliminar
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <SortableTable items={combos} columns={columns} onReorder={handleReorder} />
 
       {selectedCombo ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">

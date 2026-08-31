@@ -63,7 +63,7 @@ export async function getBrandsWithProducts(categorySlug?: string): Promise<Bran
   }
 }
 
-export type CatalogSortBy = "newest" | "price_asc" | "price_desc";
+export type CatalogSortBy = "display_order" | "newest" | "price_asc" | "price_desc";
 
 function sanitizeSearchTerm(term: string) {
   return term.replace(/[%,()]/g, " ").trim();
@@ -179,7 +179,7 @@ export type CatalogProduct = Product & {
 
 export async function getCatalogProducts(filters: CatalogProductFilters = {}): Promise<CatalogProduct[]> {
   const supabase = await createClient();
-  const { categorySlug, brandSlug, searchTerm, sortBy = "newest" } = filters;
+  const { categorySlug, brandSlug, searchTerm, sortBy = "display_order" } = filters;
 
   try {
     let categoryId: string | null = null;
@@ -234,6 +234,7 @@ export async function getCatalogProducts(filters: CatalogProductFilters = {}): P
           stock,
           category_id,
           active,
+          display_order,
           created_at,
           updated_at,
           category:categories(id, name, slug, created_at),
@@ -262,8 +263,10 @@ export async function getCatalogProducts(filters: CatalogProductFilters = {}): P
       query = query.order("price", { ascending: true });
     } else if (sortBy === "price_desc") {
       query = query.order("price", { ascending: false });
-    } else {
+    } else if (sortBy === "newest") {
       query = query.order("created_at", { ascending: false });
+    } else {
+      query = query.order("display_order", { ascending: true }).order("created_at", { ascending: false });
     }
 
     const { data, error } = await query;
@@ -310,7 +313,7 @@ export type CatalogCombo = ComboWithItems & {
 
 export async function getCatalogCombos(filters: CatalogComboFilters = {}): Promise<CatalogCombo[]> {
   const supabase = await createClient();
-  const { searchTerm, sortBy = "newest", tagFilter } = filters;
+  const { searchTerm, sortBy = "display_order", tagFilter } = filters;
 
   try {
     let query = supabase
@@ -325,6 +328,7 @@ export async function getCatalogCombos(filters: CatalogComboFilters = {}): Promi
           image_url,
           active,
           tag,
+          display_order,
           created_at,
           updated_at,
           items:combo_items(
@@ -354,8 +358,10 @@ export async function getCatalogCombos(filters: CatalogComboFilters = {}): Promi
       query = query.order("price", { ascending: true });
     } else if (sortBy === "price_desc") {
       query = query.order("price", { ascending: false });
-    } else {
+    } else if (sortBy === "newest") {
       query = query.order("created_at", { ascending: false });
+    } else {
+      query = query.order("display_order", { ascending: true }).order("created_at", { ascending: false });
     }
 
     const { data, error } = await query;
@@ -388,7 +394,7 @@ export async function getCatalogCombos(filters: CatalogComboFilters = {}): Promi
   }
 }
 
-export type PromotedSortBy = "discount_desc" | "newest";
+export type PromotedSortBy = "display_order" | "discount_desc" | "newest";
 
 export type PromotedItem =
   | { type: "product"; data: CatalogProduct }
@@ -400,7 +406,7 @@ export type PromotedItemsFilters = {
 
 export async function getActivePromotedItems(filters: PromotedItemsFilters = {}): Promise<PromotedItem[]> {
   const supabase = await createClient();
-  const { sortBy = "discount_desc" } = filters;
+  const { sortBy = "display_order" } = filters;
 
   const { productMap, comboMap } = await getActivePromotionDiscountMaps();
 
@@ -419,6 +425,7 @@ export async function getActivePromotedItems(filters: PromotedItemsFilters = {})
           stock,
           category_id,
           active,
+          display_order,
           created_at,
           updated_at,
           category:categories(id, name, slug, created_at),
@@ -467,6 +474,7 @@ export async function getActivePromotedItems(filters: PromotedItemsFilters = {})
           price,
           image_url,
           active,
+          display_order,
           created_at,
           updated_at,
           items:combo_items(
@@ -510,11 +518,18 @@ export async function getActivePromotedItems(filters: PromotedItemsFilters = {})
 
   if (sortBy === "newest") {
     items.sort((a, b) => new Date(b.data.created_at).getTime() - new Date(a.data.created_at).getTime());
-  } else {
+  } else if (sortBy === "discount_desc") {
     items.sort((a, b) => {
       const discountA = a.data.originalPrice > 0 ? (a.data.originalPrice - a.data.discountedPrice) / a.data.originalPrice : 0;
       const discountB = b.data.originalPrice > 0 ? (b.data.originalPrice - b.data.discountedPrice) / b.data.originalPrice : 0;
       return discountB - discountA;
+    });
+  } else {
+    items.sort((a, b) => {
+      if (a.data.display_order !== b.data.display_order) {
+        return a.data.display_order - b.data.display_order;
+      }
+      return new Date(b.data.created_at).getTime() - new Date(a.data.created_at).getTime();
     });
   }
 
@@ -699,6 +714,7 @@ export async function getFeaturedCombos(limit: number): Promise<ComboWithItems[]
           price,
           image_url,
           active,
+          display_order,
           created_at,
           updated_at,
           items:combo_items(
@@ -712,6 +728,7 @@ export async function getFeaturedCombos(limit: number): Promise<ComboWithItems[]
         `,
       )
       .eq("active", true)
+      .order("display_order", { ascending: true })
       .order("created_at", { ascending: false })
       .limit(limit);
 
@@ -820,6 +837,7 @@ export async function getFeaturedProducts(limit: number): Promise<Product[]> {
           stock,
           category_id,
           active,
+          display_order,
           created_at,
           updated_at,
           images:product_images(id, product_id, url, is_primary, sort_order),
@@ -827,6 +845,7 @@ export async function getFeaturedProducts(limit: number): Promise<Product[]> {
         `,
       )
       .eq("active", true)
+      .order("display_order", { ascending: true })
       .order("created_at", { ascending: false })
       .limit(limit);
 

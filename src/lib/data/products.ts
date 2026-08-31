@@ -50,6 +50,7 @@ export async function getProducts(filters: ProductsFilters = {}): Promise<Produc
         category_id,
         brand_id,
         active,
+        display_order,
         created_at,
         updated_at,
         category:categories(id, name, slug, created_at),
@@ -58,6 +59,7 @@ export async function getProducts(filters: ProductsFilters = {}): Promise<Produc
         flavors:product_flavors(id, product_id, name, stock, active, created_at)
       `,
     )
+    .order("display_order", { ascending: true })
     .order("created_at", { ascending: false });
 
   if (categoryId) {

@@ -14,7 +14,9 @@ type CombosPageProps = {
 export default async function CombosPage({ searchParams }: CombosPageProps) {
   const params = await searchParams;
   const searchTerm = params.buscar || undefined;
-  const sortBy = VALID_SORTS.includes(params.orden as CatalogSortBy) ? (params.orden as CatalogSortBy) : "newest";
+  const sortBy = VALID_SORTS.includes(params.orden as CatalogSortBy)
+    ? (params.orden as CatalogSortBy)
+    : "display_order";
 
   const tags = await getComboTags();
   const activeTag = tags.find((tag) => slugify(tag) === params.tag) ?? undefined;

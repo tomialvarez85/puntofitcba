@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { deleteProduct, toggleProductActive } from "@/lib/actions/products";
+import SortableTable, { type SortableColumn } from "@/components/admin/SortableTable";
+import { deleteProduct, reorderProducts, toggleProductActive } from "@/lib/actions/products";
 import { formatPrice } from "@/lib/utils/format";
 import type { Product } from "@/types/database";
 
@@ -45,6 +46,118 @@ export default function ProductsTable({ products }: ProductsTableProps) {
     }
   };
 
+  const handleReorder = async (newOrder: { id: string; display_order: number }[]) => {
+    setError(null);
+
+    try {
+      await reorderProducts(newOrder);
+      startTransition(() => router.refresh());
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo actualizar el orden de los productos.");
+      startTransition(() => router.refresh());
+    }
+  };
+
+  const columns: SortableColumn<Product>[] = [
+    {
+      header: "Producto",
+      cell: (product) => {
+        const primaryImage = product.images?.find((image) => image.is_primary) ?? product.images?.[0];
+
+        return (
+          <div className="flex items-center gap-3">
+            {primaryImage ? (
+              <Image
+                src={primaryImage.url}
+                alt={product.name}
+                width={48}
+                height={48}
+                className="h-12 w-12 rounded-lg object-cover"
+              />
+            ) : (
+              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-zinc-700 text-xs text-zinc-400">
+                Sin foto
+              </div>
+            )}
+            <div>
+              <p className="font-medium text-white">{product.name}</p>
+              <p className="text-xs text-zinc-400">{product.slug}</p>
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      header: "Categoría",
+      cell: (product) => <span className="text-zinc-300">{product.category?.name ?? "Sin categoría"}</span>,
+    },
+    {
+      header: "Marca",
+      cell: (product) => <span className="text-zinc-300">{product.brand?.name ?? "Sin marca"}</span>,
+    },
+    {
+      header: "Precio",
+      cell: (product) => <span className="text-zinc-300">{formatPrice(Number(product.price))}</span>,
+    },
+    {
+      header: "Stock",
+      cell: (product) => {
+        const flavors = product.flavors ?? [];
+        const hasFlavors = flavors.length > 0;
+        const flavorsStock = flavors.reduce((sum, flavor) => sum + flavor.stock, 0);
+
+        return hasFlavors ? (
+          <div className="flex flex-col items-start gap-1 text-zinc-300">
+            <span className="inline-flex rounded-full bg-brand/15 px-2 py-0.5 text-xs font-medium text-brand-tint">
+              {flavors.length} {flavors.length === 1 ? "sabor" : "sabores"}
+            </span>
+            <span className="text-xs text-zinc-400">Stock total: {flavorsStock}</span>
+          </div>
+        ) : (
+          <span className="text-zinc-300">{product.stock}</span>
+        );
+      },
+    },
+    {
+      header: "Estado",
+      cell: (product) => (
+        <button
+          type="button"
+          onClick={() => void handleToggle(product)}
+          disabled={isPending}
+          className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium transition ${
+            product.active
+              ? "bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25"
+              : "bg-zinc-600/70 text-zinc-300 hover:bg-zinc-500"
+          } ${isPending ? "cursor-not-allowed opacity-70" : ""}`}
+        >
+          {product.active ? "Activo" : "Inactivo"}
+        </button>
+      ),
+    },
+    {
+      header: "Acciones",
+      cell: (product) => (
+        <div className="flex items-center gap-2">
+          <Link
+            href={`/admin/products/${product.id}/edit`}
+            className="rounded-md border border-zinc-600 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-700"
+          >
+            Editar
+          </Link>
+          <button
+            type="button"
+            onClick={() => setSelectedProduct(product)}
+            disabled={isPending}
+            className="rounded-md border border-zinc-600 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-70"
+          >
+            Eliminar
+          </button>
+        </div>
+      ),
+    },
+  ];
+
   return (
     <div className="space-y-4">
       {error ? (
@@ -53,106 +166,7 @@ export default function ProductsTable({ products }: ProductsTableProps) {
         </div>
       ) : null}
 
-      <div className="overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-800/70 shadow-xl">
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-zinc-700 text-sm">
-            <thead className="bg-zinc-900/70 text-left text-zinc-400">
-              <tr>
-                <th className="px-4 py-3 font-medium">Producto</th>
-                <th className="px-4 py-3 font-medium">Categoría</th>
-                <th className="px-4 py-3 font-medium">Marca</th>
-                <th className="px-4 py-3 font-medium">Precio</th>
-                <th className="px-4 py-3 font-medium">Stock</th>
-                <th className="px-4 py-3 font-medium">Estado</th>
-                <th className="px-4 py-3 font-medium">Acciones</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-700">
-              {products.map((product) => {
-                const primaryImage = product.images?.find((image) => image.is_primary) ?? product.images?.[0];
-                const categoryName = product.category?.name ?? "Sin categoría";
-                const brandName = product.brand?.name ?? "Sin marca";
-                const flavors = product.flavors ?? [];
-                const hasFlavors = flavors.length > 0;
-                const flavorsStock = flavors.reduce((sum, flavor) => sum + flavor.stock, 0);
-
-                return (
-                  <tr key={product.id} className="hover:bg-zinc-700/70">
-                    <td className="px-4 py-4">
-                      <div className="flex items-center gap-3">
-                        {primaryImage ? (
-                          <Image
-                            src={primaryImage.url}
-                            alt={product.name}
-                            width={48}
-                            height={48}
-                            className="h-12 w-12 rounded-lg object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-zinc-700 text-xs text-zinc-400">
-                            Sin foto
-                          </div>
-                        )}
-                        <div>
-                          <p className="font-medium text-white">{product.name}</p>
-                          <p className="text-xs text-zinc-400">{product.slug}</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-4 text-zinc-300">{categoryName}</td>
-                    <td className="px-4 py-4 text-zinc-300">{brandName}</td>
-                    <td className="px-4 py-4 text-zinc-300">{formatPrice(Number(product.price))}</td>
-                    <td className="px-4 py-4 text-zinc-300">
-                      {hasFlavors ? (
-                        <div className="flex flex-col items-start gap-1">
-                          <span className="inline-flex rounded-full bg-brand/15 px-2 py-0.5 text-xs font-medium text-brand-tint">
-                            {flavors.length} {flavors.length === 1 ? "sabor" : "sabores"}
-                          </span>
-                          <span className="text-xs text-zinc-400">Stock total: {flavorsStock}</span>
-                        </div>
-                      ) : (
-                        product.stock
-                      )}
-                    </td>
-                    <td className="px-4 py-4">
-                      <button
-                        type="button"
-                        onClick={() => void handleToggle(product)}
-                        disabled={isPending}
-                        className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium transition ${
-                          product.active
-                            ? "bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25"
-                            : "bg-zinc-600/70 text-zinc-300 hover:bg-zinc-500"
-                        } ${isPending ? "cursor-not-allowed opacity-70" : ""}`}
-                      >
-                        {product.active ? "Activo" : "Inactivo"}
-                      </button>
-                    </td>
-                    <td className="px-4 py-4">
-                      <div className="flex items-center gap-2">
-                        <Link
-                          href={`/admin/products/${product.id}/edit`}
-                          className="rounded-md border border-zinc-600 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-700"
-                        >
-                          Editar
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedProduct(product)}
-                          disabled={isPending}
-                          className="rounded-md border border-zinc-600 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-70"
-                        >
-                          Eliminar
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <SortableTable items={products} columns={columns} onReorder={handleReorder} />
 
       {selectedProduct ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">

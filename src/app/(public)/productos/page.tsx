@@ -15,7 +15,9 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const categorySlug = params.categoria || undefined;
   const brandSlug = params.marca || undefined;
   const searchTerm = params.buscar || undefined;
-  const sortBy = VALID_SORTS.includes(params.orden as CatalogSortBy) ? (params.orden as CatalogSortBy) : "newest";
+  const sortBy = VALID_SORTS.includes(params.orden as CatalogSortBy)
+    ? (params.orden as CatalogSortBy)
+    : "display_order";
 
   const [products, categories, brands] = await Promise.all([
     getCatalogProducts({ categorySlug, brandSlug, searchTerm, sortBy }),

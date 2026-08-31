@@ -224,6 +224,27 @@ export async function deleteCombo(comboId: string) {
   revalidatePath("/admin/combos");
 }
 
+export async function reorderCombos(newOrder: { id: string; display_order: number }[]) {
+  const supabase = await createClient();
+
+  if (newOrder.length === 0) {
+    return;
+  }
+
+  const { error } = await supabase
+    .from("combos")
+    .upsert(
+      newOrder.map(({ id, display_order }) => ({ id, display_order })),
+      { onConflict: "id" },
+    );
+
+  if (error) {
+    throw new Error(error.message || "No se pudo actualizar el orden de los combos.");
+  }
+
+  revalidatePath("/admin/combos");
+}
+
 export async function toggleComboActive(comboId: string, active: boolean) {
   const supabase = await createClient();
 

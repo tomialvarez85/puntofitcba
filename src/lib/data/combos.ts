@@ -15,6 +15,7 @@ export async function getCombos(): Promise<Combo[]> {
         price,
         image_url,
         active,
+        display_order,
         created_at,
         updated_at,
         items:combo_items(
@@ -26,6 +27,7 @@ export async function getCombos(): Promise<Combo[]> {
         )
       `,
     )
+    .order("display_order", { ascending: true })
     .order("created_at", { ascending: false });
 
   if (error) {

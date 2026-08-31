@@ -170,6 +170,27 @@ export async function deleteProduct(productId: string) {
   revalidatePath("/admin/products");
 }
 
+export async function reorderProducts(newOrder: { id: string; display_order: number }[]) {
+  const supabase = await createClient();
+
+  if (newOrder.length === 0) {
+    return;
+  }
+
+  const { error } = await supabase
+    .from("products")
+    .upsert(
+      newOrder.map(({ id, display_order }) => ({ id, display_order })),
+      { onConflict: "id" },
+    );
+
+  if (error) {
+    throw new Error(error.message || "No se pudo actualizar el orden de los productos.");
+  }
+
+  revalidatePath("/admin/products");
+}
+
 export async function toggleProductActive(productId: string, active: boolean) {
   const supabase = await createClient();
 

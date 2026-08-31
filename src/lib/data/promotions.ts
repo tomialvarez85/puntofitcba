@@ -17,6 +17,7 @@ export async function getPromotions(): Promise<PromotionWithLinks[]> {
         start_date,
         end_date,
         active,
+        display_order,
         created_at,
         links:promotion_products(
           id,
@@ -28,6 +29,7 @@ export async function getPromotions(): Promise<PromotionWithLinks[]> {
         )
       `,
     )
+    .order("display_order", { ascending: true })
     .order("created_at", { ascending: false });
 
   if (error) {

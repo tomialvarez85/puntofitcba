@@ -14,7 +14,9 @@ type PromocionesPageProps = {
 
 export default async function PromocionesPage({ searchParams }: PromocionesPageProps) {
   const params = await searchParams;
-  const sortBy = VALID_SORTS.includes(params.orden as PromotedSortBy) ? (params.orden as PromotedSortBy) : "discount_desc";
+  const sortBy = VALID_SORTS.includes(params.orden as PromotedSortBy)
+    ? (params.orden as PromotedSortBy)
+    : "display_order";
 
   const items = await getActivePromotedItems({ sortBy });
 
