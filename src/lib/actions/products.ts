@@ -177,15 +177,13 @@ export async function reorderProducts(newOrder: { id: string; display_order: num
     return;
   }
 
-  const { error } = await supabase
-    .from("products")
-    .upsert(
-      newOrder.map(({ id, display_order }) => ({ id, display_order })),
-      { onConflict: "id" },
-    );
+  const results = await Promise.all(
+    newOrder.map(({ id, display_order }) => supabase.from("products").update({ display_order }).eq("id", id)),
+  );
 
-  if (error) {
-    throw new Error(error.message || "No se pudo actualizar el orden de los productos.");
+  const failed = results.find((result) => result.error);
+  if (failed?.error) {
+    throw new Error(failed.error.message || "No se pudo actualizar el orden de los productos.");
   }
 
   revalidatePath("/admin/products");

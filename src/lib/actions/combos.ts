@@ -231,15 +231,13 @@ export async function reorderCombos(newOrder: { id: string; display_order: numbe
     return;
   }
 
-  const { error } = await supabase
-    .from("combos")
-    .upsert(
-      newOrder.map(({ id, display_order }) => ({ id, display_order })),
-      { onConflict: "id" },
-    );
+  const results = await Promise.all(
+    newOrder.map(({ id, display_order }) => supabase.from("combos").update({ display_order }).eq("id", id)),
+  );
 
-  if (error) {
-    throw new Error(error.message || "No se pudo actualizar el orden de los combos.");
+  const failed = results.find((result) => result.error);
+  if (failed?.error) {
+    throw new Error(failed.error.message || "No se pudo actualizar el orden de los combos.");
   }
 
   revalidatePath("/admin/combos");

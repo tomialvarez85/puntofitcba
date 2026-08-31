@@ -213,15 +213,13 @@ export async function reorderPromotions(newOrder: { id: string; display_order: n
     return;
   }
 
-  const { error } = await supabase
-    .from("promotions")
-    .upsert(
-      newOrder.map(({ id, display_order }) => ({ id, display_order })),
-      { onConflict: "id" },
-    );
+  const results = await Promise.all(
+    newOrder.map(({ id, display_order }) => supabase.from("promotions").update({ display_order }).eq("id", id)),
+  );
 
-  if (error) {
-    throw new Error(error.message || "No se pudo actualizar el orden de las promociones.");
+  const failed = results.find((result) => result.error);
+  if (failed?.error) {
+    throw new Error(failed.error.message || "No se pudo actualizar el orden de las promociones.");
   }
 
   revalidatePath("/admin/promotions");
