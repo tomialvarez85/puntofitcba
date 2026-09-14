@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import AddToCartButton from "@/components/public/AddToCartButton";
-import WhatsAppInquiryButton from "@/components/public/WhatsAppInquiryButton";
+import WhatsAppButton from "@/components/public/WhatsAppButton";
 import { formatPrice } from "@/lib/utils/format";
 import type { Product } from "@/types/database";
 
@@ -23,18 +23,20 @@ export default function ProductCard({ product }: ProductCardProps) {
 
   return (
     <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-700 bg-surface shadow-sm transition hover:shadow-lg">
-      <Link href={`/productos/${product.slug}`} className="flex flex-1 flex-col">
+      <div className="flex flex-1 flex-col">
         <div className="relative aspect-square w-full overflow-hidden bg-zinc-700">
-          {primaryImage ? (
-            <Image
-              src={primaryImage.url}
-              alt={product.name}
-              fill
-              className="object-cover transition duration-300 group-hover:scale-105"
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center text-xs text-zinc-400">Sin imagen</div>
-          )}
+          <Link href={`/productos/${product.slug}`} className="absolute inset-0 block">
+            {primaryImage ? (
+              <Image
+                src={primaryImage.url}
+                alt={product.name}
+                fill
+                className="object-cover transition duration-300 group-hover:scale-105"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center text-xs text-zinc-400">Sin imagen</div>
+            )}
+          </Link>
 
           {hasDiscount ? (
             <span className="absolute left-3 top-3 rounded-full bg-accent px-3 py-1 text-xs font-bold uppercase tracking-wide text-black">
@@ -42,10 +44,15 @@ export default function ProductCard({ product }: ProductCardProps) {
             </span>
           ) : null}
 
-          <WhatsAppInquiryButton name={product.name} price={discountedPrice} />
+          <WhatsAppButton
+            href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? ""}?text=${encodeURIComponent(
+              `Hola! Quiero consultar por ${product.name} - ${formatPrice(discountedPrice)}`,
+            )}`}
+            label={`Consultar por ${product.name} en WhatsApp`}
+          />
         </div>
 
-        <div className="flex flex-1 flex-col px-3 pt-3 sm:px-4 sm:pt-4">
+        <Link href={`/productos/${product.slug}`} className="flex flex-1 flex-col px-3 pt-3 sm:px-4 sm:pt-4">
           {product.category ? (
             <p className="text-xs uppercase tracking-wide text-zinc-400">{product.category.name}</p>
           ) : null}
@@ -61,8 +68,8 @@ export default function ProductCard({ product }: ProductCardProps) {
               <span className="text-lg font-bold text-accent">{formatPrice(originalPrice)}</span>
             )}
           </div>
-        </div>
-      </Link>
+        </Link>
+      </div>
 
       <div className="px-3 pb-3 sm:px-4 sm:pb-4">
         <AddToCartButton

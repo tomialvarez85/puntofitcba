@@ -23,7 +23,12 @@ export default function SiteFooter() {
           <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-white">Seguinos</h3>
           <ul className="mt-3 space-y-1 text-sm">
             <li>
-              <a href="#" className="transition hover:text-white">
+              <a
+                href="https://www.instagram.com/puntofitcba"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition hover:text-white"
+              >
                 Instagram
               </a>
             </li>

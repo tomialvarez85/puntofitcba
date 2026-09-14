@@ -1,25 +1,19 @@
-type WhatsAppInquiryButtonProps = {
-  name: string;
-  price: number;
-  className?: string;
+"use client";
+
+type WhatsAppButtonProps = {
+  href: string;
+  label: string;
 };
 
-export default function WhatsAppInquiryButton({ name, price, className = "" }: WhatsAppInquiryButtonProps) {
-  const phoneNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "";
-  const message = `Hola! Quiero consultar por ${name} - $${price.toLocaleString("es-AR", {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  })}`;
-  const href = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
-
+export default function WhatsAppButton({ href, label }: WhatsAppButtonProps) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
       onClick={(event) => event.stopPropagation()}
-      aria-label={`Consultar por ${name} en WhatsApp`}
-      className={`absolute bottom-3 left-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-[#25D366] shadow-md transition hover:bg-[#1ebe5a] hover:shadow-lg ${className}`}
+      aria-label={label}
+      className="absolute bottom-3 left-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-[#25D366] shadow-md transition hover:bg-[#1ebe5a] hover:shadow-lg"
     >
       <WhatsAppIcon className="h-5 w-5 flex-shrink-0 text-white" />
     </a>
