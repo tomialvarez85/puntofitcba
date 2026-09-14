@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import AddToCartButton from "@/components/public/AddToCartButton";
+import WhatsAppInquiryButton from "@/components/public/WhatsAppInquiryButton";
 import { formatPrice } from "@/lib/utils/format";
 import type { Product } from "@/types/database";
 
@@ -40,6 +41,8 @@ export default function ProductCard({ product }: ProductCardProps) {
               Oferta
             </span>
           ) : null}
+
+          <WhatsAppInquiryButton name={product.name} price={discountedPrice} />
         </div>
 
         <div className="flex flex-1 flex-col px-3 pt-3 sm:px-4 sm:pt-4">

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import AddToCartButton from "@/components/public/AddToCartButton";
+import WhatsAppInquiryButton from "@/components/public/WhatsAppInquiryButton";
 import { formatPrice } from "@/lib/utils/format";
 import type { ComboWithItems } from "@/types/database";
 
@@ -43,6 +44,8 @@ export default function ComboCard({ combo, showComboBadge = false }: ComboCardPr
               Combo
             </span>
           ) : null}
+
+          <WhatsAppInquiryButton name={combo.name} price={discountedPrice} />
         </div>
 
         <div className="flex flex-1 flex-col px-4 pt-4 sm:px-5 sm:pt-5">
