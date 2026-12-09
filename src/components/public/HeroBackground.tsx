@@ -12,7 +12,8 @@ export default function HeroBackground() {
         sizes="100vw"
       />
 
-      <div className="absolute inset-0 bg-black/60" />
+      {/* Oscurece la imagen solo cuando el texto va encima (desde md) */}
+      <div className="absolute inset-0 hidden bg-black/60 md:block" />
     </div>
   );
 }

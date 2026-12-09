@@ -29,10 +29,13 @@ export default async function HomePage() {
 
   return (
     <div>
-      <section className="relative overflow-hidden bg-brand text-white">
-        <HeroBackground />
+      <section className="relative overflow-hidden bg-background text-white md:flex md:aspect-[1600/901] md:items-center">
+        {/* En móvil la imagen se muestra completa arriba del texto; desde md ocupa todo el hero con su proporción original */}
+        <div className="relative aspect-[1600/901] w-full md:absolute md:inset-0 md:aspect-auto">
+          <HeroBackground />
+        </div>
 
-        <div className="relative z-10 mx-auto max-w-6xl px-4 py-14 text-center sm:px-6 sm:py-20">
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 py-10 text-center sm:px-6 md:py-8">
           <div className="inline-block max-w-full rounded-xl border border-brand bg-black/40 px-4 py-2 sm:px-6 sm:py-3 lg:px-10 lg:py-5">
             <h1 className="break-words text-3xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-7xl">
               PUNTOFITCBA
