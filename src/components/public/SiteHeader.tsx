@@ -62,8 +62,9 @@ export default function SiteHeader({ categories }: SiteHeaderProps) {
         <nav className="order-3 flex w-full flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-zinc-300 sm:order-none sm:w-auto sm:flex-nowrap sm:gap-x-6">
           <Link
             href={`/productos?categoria=${CHRISTMAS_CATEGORY_SLUG}`}
-            className="whitespace-nowrap font-semibold text-accent transition hover:text-white"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-amber-400 bg-gradient-to-b from-red-600 to-red-800 px-3 py-1 font-bold text-white shadow-md shadow-red-900/40 transition hover:brightness-110"
           >
+            <span aria-hidden="true">🎄</span>
             {CHRISTMAS_CATEGORY_NAME}
           </Link>
 
