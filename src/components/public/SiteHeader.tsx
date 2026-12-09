@@ -8,6 +8,10 @@ import { useCart } from "@/context/CartContext";
 import { slugify } from "@/lib/utils/slug";
 import type { Category } from "@/types/database";
 
+// Categoría de temporada: se crea desde el admin con este mismo nombre
+const CHRISTMAS_CATEGORY_NAME = "Navidad puntofitcba";
+const CHRISTMAS_CATEGORY_SLUG = slugify(CHRISTMAS_CATEGORY_NAME);
+
 const navItems = [
   { label: "Combos", href: "/combos" },
   { label: "Proteína + Creatina", href: `/combos?tag=${slugify("Proteína + Creatina")}` },
@@ -56,6 +60,13 @@ export default function SiteHeader({ categories }: SiteHeaderProps) {
         </Link>
 
         <nav className="order-3 flex w-full flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-zinc-300 sm:order-none sm:w-auto sm:flex-nowrap sm:gap-x-6">
+          <Link
+            href={`/productos?categoria=${CHRISTMAS_CATEGORY_SLUG}`}
+            className="whitespace-nowrap font-semibold text-accent transition hover:text-white"
+          >
+            {CHRISTMAS_CATEGORY_NAME}
+          </Link>
+
           <div ref={productsMenuRef} className="group relative">
             <div className="flex items-center gap-1">
               <Link href="/productos" className="whitespace-nowrap transition hover:text-accent">
