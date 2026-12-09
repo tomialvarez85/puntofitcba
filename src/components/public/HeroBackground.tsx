@@ -3,23 +3,13 @@ import Image from "next/image";
 export default function HeroBackground() {
   return (
     <div className="absolute inset-0 overflow-hidden">
-      {/* Relleno: la misma imagen desenfocada cubre el espacio sobrante */}
+      {/* Ocupa todo el ancho; si sobra alto, se recorta desde abajo para que se vea "Felices Fiestas" */}
       <Image
         src="/hero/FelicesFiestas.jpg"
         alt=""
         fill
         priority
-        className="scale-110 object-cover blur-xl"
-        sizes="100vw"
-      />
-
-      {/* Imagen principal: se achica para verse completa en cualquier pantalla */}
-      <Image
-        src="/hero/FelicesFiestas.jpg"
-        alt=""
-        fill
-        priority
-        className="object-contain"
+        className="object-cover object-top"
         sizes="100vw"
       />
 
