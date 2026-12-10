@@ -11,7 +11,7 @@ export default function LocationSection() {
   const mapEmbedSrc = `https://www.google.com/maps?q=${MAP_QUERY}&output=embed`;
 
   return (
-    <section className="bg-background py-12 sm:py-16">
+    <section className="py-12 sm:py-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-12">
           <div>

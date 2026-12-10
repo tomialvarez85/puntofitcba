@@ -42,6 +42,26 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/*
+ * Fondo de temporada del sitio público. Va en un pseudo-elemento fijo (y no
+ * con background-attachment: fixed) porque iOS ignora esa propiedad.
+ * La capa oscura mantiene legible el texto claro encima.
+ */
+.site-bg {
+  position: relative;
+  isolation: isolate;
+}
+
+.site-bg::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgb(10 10 10 / 0.8), rgb(10 10 10 / 0.8)),
+    url("/fondos/NavidadPatron.jpg") center / cover no-repeat;
+}
+
 .scrollbar-hide {
   scrollbar-width: none;
   -ms-overflow-style: none;

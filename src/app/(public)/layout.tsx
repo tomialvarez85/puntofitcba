@@ -11,7 +11,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
 
   return (
     <CartProvider>
-      <div className="flex min-h-screen flex-col bg-background text-zinc-100">
+      <div className="site-bg flex min-h-screen flex-col bg-background text-zinc-100">
         <SiteHeader categories={categories} />
         <main className="flex-1">{children}</main>
         <SiteFooter />
