@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronDown, Lock, ShoppingCart } from "lucide-react";
+import { ChevronDown, CreditCard, Lock, ShoppingCart } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { slugify } from "@/lib/utils/slug";
 import type { Category } from "@/types/database";
@@ -50,6 +50,12 @@ export default function SiteHeader({ categories }: SiteHeaderProps) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-700 bg-background text-zinc-100">
+      {/* Barra de anuncio: queda fija con el header en todas las páginas */}
+      <div className="flex items-center justify-center gap-2 bg-accent px-4 py-1.5 text-center text-xs font-extrabold uppercase tracking-wide text-black sm:text-sm">
+        <CreditCard size={16} aria-hidden="true" className="flex-shrink-0" />
+        <span>Ahora 3 cuotas sin interés</span>
+      </div>
+
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-3 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5 leading-none">
           <Image src="/logo-icon.png" alt="Punto Fit CBA" width={40} height={40} className="h-10 w-10" priority />
